@@ -1,6 +1,6 @@
 const app = require("./app.js");
 const env  = require("./config/env.js");
-const logger = require ("./logger.js");
+const  logger = require ("./logger.js");
 
 const server = app.listen(env.PORT, () => {
   logger.info(
