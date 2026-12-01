@@ -1,6 +1,6 @@
 
-import cors from "cors";
-import env from "./env.js";
+const cors = require("cors");
+const env = require("./env.js");
 
 const allowedOrigins = [
   env.CLIENT_URL,
@@ -36,4 +36,4 @@ const corsOptions = {
   ],
 };
 
-export default cors(corsOptions);
+module.exports = cors(corsOptions);

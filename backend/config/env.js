@@ -1,5 +1,5 @@
 
-import dotenv from "dotenv";
+const dotenv = require("dotenv");
 
 dotenv.config();
 
@@ -22,4 +22,4 @@ const env = {
   BCRYPT_SALT_ROUNDS: Number(process.env.BCRYPT_SALT_ROUNDS),
 };
 
-export default env;
+module.exports = env;

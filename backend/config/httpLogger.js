@@ -1,6 +1,6 @@
 
-import morgan from "morgan";
-import logger from "../logger.js";
+const morgan = require("morgan");
+const logger = require("../logger.js");
 
 const stream = {
   write: (message) => logger.http(message.trim()),
@@ -11,4 +11,4 @@ const httpLogger = morgan(
   { stream }
 );
 
-export default httpLogger;
+module.exports = httpLogger;

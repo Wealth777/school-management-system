@@ -1,6 +1,5 @@
-
-import winston from "winston";
-import env from "./config/env.js";
+const winston = require("winston");
+const env = require("./config/env.js");
 
 const { combine, timestamp, errors, json, colorize, printf } =
   winston.format;
@@ -43,4 +42,4 @@ if (env.NODE_ENV !== "production") {
   );
 }
 
-export default logger;
+module.exports = logger;

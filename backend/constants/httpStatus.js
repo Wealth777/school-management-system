@@ -16,4 +16,4 @@ const HTTP_STATUS = {
   SERVICE_UNAVAILABLE: 503,
 };
 
-export default HTTP_STATUS;
+module.exports = HTTP_STATUS;

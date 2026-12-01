@@ -1,5 +1,5 @@
-import swaggerJsdoc from "swagger-jsdoc";
-import env from "./config/env.js";
+const swaggerJsdoc = require("swagger-jsdoc");
+const env = require("./config/env.js");
 
 const options = {
   definition: {
@@ -71,4 +71,4 @@ const options = {
 
 const swaggerSpec = swaggerJsdoc(options);
 
-export default swaggerSpec;
+module.exports = swaggerSpec;

@@ -1,6 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
+  "type": "module",
   "description": "A flexible, multi-tenant School Management System built with React.js, Node.js, Express.js, and MongoDB. Designed to manage Nursery, Primary, Junior Secondary, and Senior Secondary schools, with role-based access for administrators, teachers, staff, students, and parents.",
   "homepage": "https://github.com/Wealth777/school-management-system#readme",
   "bugs": {
