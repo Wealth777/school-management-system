@@ -1,7 +1,43 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables
 .env
-env.*
+.env.*
 !.env.example
 
-node_modules
+# Logs
 logs/
 *.log
+npm-debug.log*
+
+# Runtime
+.pid
+*.pid
+
+# Coverage
+coverage/
+
+# Build files
+dist/
+build/
+
+# Temporary files
+tmp/
+temp/
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Debug
+.nodemon
