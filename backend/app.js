@@ -50,7 +50,7 @@ app.use(
 app.use(`${env.API_PREFIX}/health`, healthRoutes);
 
 app.get("/", (req, res) => {
-  sendSuccess(res, true, 200, "Welcome to the School Management System API", {
+  sendSuccess(res, 200, "Welcome to the School Management System API", {
     documentation: "/api-docs",
     health: `${env.API_PREFIX}/health`,
   });
