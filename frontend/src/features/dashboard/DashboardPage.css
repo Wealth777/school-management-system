@@ -88,9 +88,7 @@
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* =====================================
-   STATISTICS CARDS
-===================================== */
+/* STATISTICS CARDS */
 
 .stats-grid {
   display: grid;
@@ -198,9 +196,7 @@
   font-size: 10px;
 }
 
-/* =====================================
-   DASHBOARD CONTENT GRID
-===================================== */
+/* DASHBOARD CONTENT GRID */
 
 .dashboard-grid {
   display: grid;
@@ -247,9 +243,7 @@
   font-weight: 600;
 }
 
-/* =====================================
-   ATTENDANCE
-===================================== */
+/* ATTENDANCE */
 
 .attendance-total {
   display: flex;
@@ -318,9 +312,7 @@
   border-radius: 50%;
 }
 
-/* =====================================
-   RECENT ACTIVITIES
-===================================== */
+/* RECENT ACTIVITIES */
 
 .activity-list {
   display: flex;
@@ -401,9 +393,7 @@
   font-size: 9px;
 }
 
-/* =====================================
-   UPCOMING EVENTS
-===================================== */
+/* UPCOMING EVENTS */
 
 .events-card {
   grid-column: 1 / -1;
@@ -481,9 +471,7 @@
   color: #16a34a;
 }
 
-/* =====================================
-   RESPONSIVE DESIGN
-===================================== */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 1200px) {
   .stats-grid {

@@ -1,4 +1,5 @@
 
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -9,12 +10,13 @@ import {
   Wallet,
   BarChart3,
   Settings,
-  Bell,
   Search,
   Menu,
   School,
   ChevronDown,
+  X,
 } from 'lucide-react'
+
 import './DashboardLayout.css'
 
 const navigation = [
@@ -38,29 +40,57 @@ const navigation = [
 ]
 
 function DashboardLayout() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+  function closeSidebar() {
+    setIsSidebarOpen(false)
+  }
+
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
+      {/* Mobile sidebar backdrop */}
+      {isSidebarOpen && (
+        <button
+          className="sidebar-backdrop"
+          onClick={closeSidebar}
+          aria-label="Close navigation menu"
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`sidebar ${isSidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="sidebar-brand">
           <div className="brand-icon">
-            <School size={24} />
+            <School size={23} />
           </div>
 
           <div className="brand-text">
             <h2>EduManage</h2>
             <span>SCHOOL MANAGEMENT</span>
           </div>
+
+          <button
+            className="sidebar-close-button"
+            onClick={closeSidebar}
+            aria-label="Close sidebar"
+          >
+            <X size={21} />
+          </button>
         </div>
 
-        <div className="school-selector">
+        {/* School selector */}
+        <button className="school-selector" type="button">
           <div className="school-avatar">GS</div>
+
           <div className="school-info">
             <strong>Greenfield Schools</strong>
-            <span>Administrator</span>
+            <span>School workspace</span>
           </div>
-          <ChevronDown size={16} />
-        </div>
 
+          <ChevronDown size={15} />
+        </button>
+
+        {/* Main navigation */}
         <nav className="sidebar-navigation">
           {navigation.map((section) => (
             <div className="nav-section" key={section.title}>
@@ -74,11 +104,12 @@ function DashboardLayout() {
                     key={item.path}
                     to={item.path}
                     end={item.path === '/'}
+                    onClick={closeSidebar}
                     className={({ isActive }) =>
                       `nav-link ${isActive ? 'active' : ''}`
                     }
                   >
-                    <Icon size={19} strokeWidth={1.8} />
+                    <Icon size={18} strokeWidth={1.8} />
                     <span>{item.name}</span>
                   </NavLink>
                 )
@@ -87,53 +118,52 @@ function DashboardLayout() {
           ))}
         </nav>
 
+        {/* Sidebar bottom */}
         <div className="sidebar-bottom">
-          <NavLink to="/settings" className="nav-link">
-            <Settings size={19} />
+          <NavLink
+            to="/settings"
+            onClick={closeSidebar}
+            className={({ isActive }) =>
+              `nav-link ${isActive ? 'active' : ''}`
+            }
+          >
+            <Settings size={18} strokeWidth={1.8} />
             <span>Settings</span>
           </NavLink>
 
           <div className="sidebar-profile">
-            <div className="profile-avatar">AD</div>
-            <div className="profile-info">
-              <strong>School Admin</strong>
-              <span>Administrator</span>
-            </div>
+            <strong>School Admin</strong>
+            <span>Administrator</span>
           </div>
         </div>
       </aside>
 
+      {/* Main application area */}
       <div className="dashboard-main">
         <header className="topbar">
-          <button className="mobile-menu-button" aria-label="Open menu">
+          <button
+            className="mobile-menu-button"
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={isSidebarOpen}
+          >
             <Menu size={22} />
           </button>
 
           <div className="topbar-search">
-            <Search size={18} />
+            <Search size={17} />
+
             <input
               type="search"
               placeholder="Search anything..."
               aria-label="Search anything"
             />
-            <kbd>⌘ K</kbd>
           </div>
 
           <div className="topbar-actions">
-            <button className="notification-button" aria-label="Notifications">
-              <Bell size={20} />
-              <span className="notification-dot" />
-            </button>
-
-            <div className="topbar-divider" />
-
             <div className="topbar-user">
-              <div className="profile-avatar">AD</div>
-              <div className="profile-info">
-                <strong>School Admin</strong>
-                <span>Administrator</span>
-              </div>
-              <ChevronDown size={16} />
+              <Users size={15} />
+              <span>School Admin</span>
             </div>
           </div>
         </header>
