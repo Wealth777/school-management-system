@@ -55,9 +55,19 @@ async function refreshSession(refreshToken) {
   }
 
   const tokens = createTokenPair(admin);
-  admin.refreshTokenHash = refreshHash(tokens.refreshToken);
-  await admin.save();
-  return { admin: serializeAdmin(admin), ...tokens, tokenType: "Bearer" };
+  const rotatedAdmin = await Admin.findOneAndUpdate(
+    {
+      _id: admin._id,
+      role: "platform_owner",
+      status: "active",
+      tokenVersion: admin.tokenVersion,
+      refreshTokenHash: admin.refreshTokenHash,
+    },
+    { $set: { refreshTokenHash: refreshHash(tokens.refreshToken) } },
+    { new: true, runValidators: true },
+  );
+  if (!rotatedAdmin) throw new AppError("Invalid or expired refresh token", 401);
+  return { admin: serializeAdmin(rotatedAdmin), ...tokens, tokenType: "Bearer" };
 }
 
 async function logout(adminId) {
