@@ -4,13 +4,8 @@
   "type": "commonjs",
   "description": "A flexible, multi-tenant School Management System built with React.js, Node.js, Express.js, and MongoDB. Designed to manage Nursery, Primary, Junior Secondary, and Senior Secondary schools, with role-based access for administrators, teachers, staff, students, and parents.",
   "homepage": "https://github.com/Wealth777/school-management-system#readme",
-  "bugs": {
-    "url": "https://github.com/Wealth777/school-management-system/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Wealth777/school-management-system.git"
-  },
+  "bugs": { "url": "https://github.com/Wealth777/school-management-system/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/Wealth777/school-management-system.git" },
   "license": "ISC",
   "author": "The Great Man Concept",
   "main": "index.js",
@@ -19,14 +14,10 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "dev:debug": "nodemon --inspect index.js",
-    "check": "node --check index.js && node --check app.js"
+    "check": "node --check index.js && node --check app.js && node --check scripts/seedAdmin.js && node --check models/Admin.js && node --check services/adminAuth.service.js && node --check controllers/adminAuth.controller.js && node --check controllers/adminProfile.controller.js && node --check middleware/authenticateAdmin.js && node --check routes/adminRoutes.route.js && node --check utils/adminProfile.js && node --check utils/adminValidation.js",
+    "seed:admin": "node scripts/seedAdmin.js"
   },
-  "keywords": [
-    "school-management-system",
-    "education",
-    "school",
-    "api"
-  ],
+  "keywords": ["school-management-system", "education", "school", "api"],
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.2",
@@ -45,7 +36,5 @@
     "ua-parser-js": "^2.0.10",
     "winston": "^3.19.0"
   },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
-  }
+  "devDependencies": { "nodemon": "^3.1.14" }
 }

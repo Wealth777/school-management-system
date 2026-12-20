@@ -1,9 +1,41 @@
-# Backend foundation
+# Backend
 
-Copy .env.example to .env, set credentials, run npm ci, npm test, then npm run dev. The server validates configuration and connects to MongoDB before listening.
+## Initial Platform Owner account
 
-Health endpoints: GET /api/v1/health/live for liveness, GET /api/v1/health/ready for MongoDB readiness, and GET /api/v1/health for compact status. Swagger UI is available at /api-docs.
+Set these variables in the backend .env file before seeding:
 
-Authentication middleware verifies bearer access tokens. Authorization middleware checks role and permission claims. Final school-specific authentication rules belong to the later authentication/RBAC modules.
+- ADMIN_NAME
+- ADMIN_EMAIL
+- ADMIN_PASSWORD
 
-Production requires a unique JWT_SECRET of at least 32 characters, DATABASE_URL, the correct CORS origins, API_SERVER_URL, trusted proxy configuration, and secure cookies. Never commit .env files.
+Use a unique password with at least 12 characters. The example values in .env.example are placeholders and must be replaced.
+
+Run the seed command from the backend directory:
+
+```sh
+npm run seed:admin
+```
+
+The command connects through the shared MongoDB configuration, creates the unique Platform Owner account once, hashes its password, and closes the database connection. If a Platform Owner already exists, the command leaves the account unchanged. It never resets the password.
+
+## Platform Owner API
+
+All routes use the configured API prefix, which defaults to /api/v1.
+
+- POST /api/v1/admin/auth/login
+- POST /api/v1/admin/auth/logout
+- GET /api/v1/admin/auth/me
+- GET /api/v1/admin/profile
+- PATCH /api/v1/admin/profile
+
+Login accepts email and password. The access token is returned in the JSON response. The refresh token is stored in an HTTP-only cookie. Protected routes require an Authorization: Bearer <access-token> header.
+
+Logout increments the account token version, invalidating outstanding access tokens, removes the stored refresh-token hash, and clears the refresh cookie.
+
+Profile updates accept partial changes to personal, contact, and professional fields. Authentication email, password, role, account status, and account identifiers are not editable through the profile endpoint.
+
+Profile completion requires first name, last name, phone number, residential address, city, state, country, job title, and biography. All other profile fields are optional.
+
+## Verification
+
+Run npm test and npm run check from this directory. A running MongoDB instance is required to execute the seed command and API integration flows.
