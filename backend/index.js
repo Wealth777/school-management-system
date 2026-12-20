@@ -1,3 +1,10 @@
+const dns = require("node:dns");
+
+dns.setServers([
+  "8.8.8.8",
+  "1.1.1.1"
+]);
+
 const http = require("node:http");
 const app = require("./app.js");
 const env = require("./config/env.js");
