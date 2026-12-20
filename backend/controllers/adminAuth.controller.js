@@ -6,10 +6,25 @@ const service = require("../services/adminAuth.service.js");
 
 const refreshCookieOptions = { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 };
 
+function setRefreshCookie(res, token) {
+  res.cookie("adminRefreshToken", token, refreshCookieOptions);
+}
+
 exports.login = asyncHandler(async (req, res) => {
   const result = await service.login(req.body);
-  res.cookie("adminRefreshToken", result.refreshToken, refreshCookieOptions);
+  setRefreshCookie(res, result.refreshToken);
   return sendSuccess(res, 200, "Admin login successful", {
+    admin: result.admin,
+    accessToken: result.accessToken,
+    tokenType: result.tokenType,
+    expiresIn: env.JWT_EXPIRES_IN,
+  });
+});
+
+exports.refresh = asyncHandler(async (req, res) => {
+  const result = await service.refreshSession(req.cookies && req.cookies.adminRefreshToken);
+  setRefreshCookie(res, result.refreshToken);
+  return sendSuccess(res, 200, "Admin session refreshed successfully", {
     admin: result.admin,
     accessToken: result.accessToken,
     tokenType: result.tokenType,

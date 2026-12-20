@@ -8,13 +8,6 @@ const { loginSchema, profilePatchSchema } = require("../utils/adminValidation.js
 
 /**
  * @swagger
- * tags:
- *   name: Platform Owner
- *   description: Platform Owner authentication and profile
- */
-
-/**
- * @swagger
  * /admin/auth/login:
  *   post:
  *     tags: [Platform Owner]
@@ -32,8 +25,19 @@ const { loginSchema, profilePatchSchema } = require("../utils/adminValidation.js
  *     responses:
  *       200:
  *         description: Login successful. Refresh token is set in an HTTP-only cookie.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     data: { $ref: '#/components/schemas/AdminAuthData' }
  *       401:
  *         description: Invalid email or password.
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/ApiError' }
  *       403:
  *         description: Admin account is inactive.
  *       422:
@@ -42,6 +46,34 @@ const { loginSchema, profilePatchSchema } = require("../utils/adminValidation.js
  *         description: Too many login attempts.
  */
 router.post("/auth/login", authLimiter, validateRequest({ body: loginSchema }), authController.login);
+
+/**
+ * @swagger
+ * /admin/auth/refresh:
+ *   post:
+ *     tags: [Platform Owner]
+ *     summary: Rotate the refresh token and issue a new access token
+ *     description: Reads the refresh token from the HTTP-only adminRefreshToken cookie. Refresh tokens are single-use and rotate on success.
+ *     security: [{ AdminRefreshCookie: [] }]
+ *     responses:
+ *       200:
+ *         description: New access token issued and refresh cookie rotated.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     data: { $ref: '#/components/schemas/AdminAuthData' }
+ *       401:
+ *         description: Missing, invalid, expired, or reused refresh token.
+ *       403:
+ *         description: Admin account is inactive.
+ *       429:
+ *         description: Too many refresh attempts.
+ */
+router.post("/auth/refresh", authLimiter, authController.refresh);
 
 router.use(authenticateAdmin);
 
@@ -53,7 +85,16 @@ router.use(authenticateAdmin);
  *     summary: Get the authenticated Platform Owner account
  *     security: [{ BearerAuth: [] }]
  *     responses:
- *       200: { description: Current Admin account }
+ *       200:
+ *         description: Current Admin account.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     data: { $ref: '#/components/schemas/AdminAccount' }
  *       401: { description: Authentication required or session expired }
  *       403: { description: Admin account is inactive or unauthorized }
  */
@@ -67,7 +108,11 @@ router.get("/auth/me", authController.me);
  *     summary: Log out the current Platform Owner session
  *     security: [{ BearerAuth: [] }]
  *     responses:
- *       200: { description: Session invalidated and refresh cookie cleared }
+ *       200:
+ *         description: Session invalidated and refresh cookie cleared.
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/ApiSuccess' }
  *       401: { description: Authentication required }
  *       403: { description: Admin account is inactive or unauthorized }
  */
@@ -81,7 +126,16 @@ router.post("/auth/logout", authController.logout);
  *     summary: Get the authenticated Platform Owner profile
  *     security: [{ BearerAuth: [] }]
  *     responses:
- *       200: { description: Admin profile and completion status }
+ *       200:
+ *         description: Admin profile and completion status.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     data: { $ref: '#/components/schemas/AdminAccount' }
  *       401: { description: Authentication required }
  *       403: { description: Admin account is inactive or unauthorized }
  *   patch:
@@ -116,10 +170,23 @@ router.post("/auth/logout", authController.logout);
  *               linkedInUrl: { type: string, format: uri }
  *               personalWebsiteUrl: { type: string, format: uri }
  *     responses:
- *       200: { description: Updated profile and completion status }
+ *       200:
+ *         description: Updated profile and completion status.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     data: { $ref: '#/components/schemas/AdminAccount' }
  *       401: { description: Authentication required }
  *       403: { description: Admin account is inactive or unauthorized }
- *       422: { description: Invalid, unexpected, or protected fields supplied }
+ *       422:
+ *         description: Invalid, unexpected, or protected fields supplied.
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/ApiError' }
  */
 router.get("/profile", profileController.getProfile);
 router.patch("/profile", validateRequest({ body: profilePatchSchema }), profileController.updateProfile);

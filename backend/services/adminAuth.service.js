@@ -4,12 +4,26 @@ const env = require("../config/env.js");
 const Admin = require("../models/Admin.js");
 const AppError = require("../utils/AppError.js");
 const { comparePassword } = require("../utils/password.js");
-const { signAccessToken, signRefreshToken } = require("../utils/token.js");
+const { signAccessToken, signRefreshToken, verifyToken } = require("../utils/token.js");
 const { isProfileComplete, serializeAdmin } = require("../utils/adminProfile.js");
 
 const refreshHash = (token) => crypto.createHash("sha256").update(token).digest("hex");
+const hashMatches = (storedHash, token) => {
+  if (typeof storedHash !== "string") return false;
+  const actual = Buffer.from(refreshHash(token), "hex");
+  const expected = Buffer.from(storedHash, "hex");
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+};
 const INVALID_LOGIN = "Invalid email or password";
 const dummyPasswordHash = bcrypt.hash("non-account-password-for-timing-only", env.BCRYPT_SALT_ROUNDS);
+
+function createTokenPair(admin) {
+  const claims = { sub: String(admin._id), role: "platform_owner", ver: admin.tokenVersion };
+  return {
+    accessToken: signAccessToken({ ...claims, tokenType: "access", jti: crypto.randomUUID() }),
+    refreshToken: signRefreshToken({ ...claims, jti: crypto.randomUUID() }),
+  };
+}
 
 async function login({ email, password }) {
   const admin = await Admin.findOne({ email }).select("+passwordHash +tokenVersion");
@@ -17,15 +31,33 @@ async function login({ email, password }) {
   if (!admin || !passwordMatches || admin.role !== "platform_owner") throw new AppError(INVALID_LOGIN, 401);
   if (admin.status !== "active") throw new AppError("This Admin account is not active", 403);
 
-  const claims = { sub: String(admin._id), role: "platform_owner", ver: admin.tokenVersion };
-  const accessToken = signAccessToken({ ...claims, tokenType: "access", jti: crypto.randomUUID() });
-  const refreshToken = signRefreshToken({ ...claims, jti: crypto.randomUUID() });
-
+  const tokens = createTokenPair(admin);
   admin.lastLoginAt = new Date();
-  admin.refreshTokenHash = refreshHash(refreshToken);
+  admin.refreshTokenHash = refreshHash(tokens.refreshToken);
   await admin.save();
+  return { admin: serializeAdmin(admin), ...tokens, tokenType: "Bearer" };
+}
 
-  return { admin: serializeAdmin(admin), accessToken, refreshToken, tokenType: "Bearer" };
+async function refreshSession(refreshToken) {
+  if (typeof refreshToken !== "string" || !refreshToken) throw new AppError("Refresh token is required", 401);
+  let claims;
+  try { claims = verifyToken(refreshToken); }
+  catch { throw new AppError("Invalid or expired refresh token", 401); }
+  if (claims.tokenType !== "refresh" || claims.role !== "platform_owner" || !claims.sub || !Number.isInteger(claims.ver)) {
+    throw new AppError("Invalid or expired refresh token", 401);
+  }
+
+  const admin = await Admin.findById(claims.sub).select("+tokenVersion +refreshTokenHash");
+  if (!admin || admin.role !== "platform_owner") throw new AppError("Invalid or expired refresh token", 401);
+  if (admin.status !== "active") throw new AppError("Admin account is not active", 403);
+  if (admin.tokenVersion !== claims.ver || !hashMatches(admin.refreshTokenHash, refreshToken)) {
+    throw new AppError("Invalid or expired refresh token", 401);
+  }
+
+  const tokens = createTokenPair(admin);
+  admin.refreshTokenHash = refreshHash(tokens.refreshToken);
+  await admin.save();
+  return { admin: serializeAdmin(admin), ...tokens, tokenType: "Bearer" };
 }
 
 async function logout(adminId) {
@@ -55,4 +87,4 @@ async function updateProfile(adminId, fields) {
   return serializeAdmin(current);
 }
 
-module.exports = { login, logout, getCurrentAdmin, getProfile, updateProfile };
+module.exports = { login, refreshSession, logout, getCurrentAdmin, getProfile, updateProfile };
