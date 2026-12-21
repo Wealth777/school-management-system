@@ -26,7 +26,7 @@ const adminSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true, maxlength: 160 },
   email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
   passwordHash: { type: String, required: true, select: false },
-  role: { type: String, enum: ["platform_owner"], default: "platform_owner", immutable: true, required: true },
+  role: { type: String, enum: ["platform_owner"], default: "platform_owner", required: true },
   status: { type: String, enum: ["active", "suspended", "disabled"], default: "active", required: true },
   profile: { type: profileSchema, default: () => ({}) },
   profileCompleted: { type: Boolean, default: false },
