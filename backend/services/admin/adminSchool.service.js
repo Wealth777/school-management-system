@@ -81,6 +81,12 @@ async function createSchool(input, admin, req) {
         metadata: { schoolId: school.schoolId, registrationSource: school.registrationSource },
         req, session,
       });
+      await writeActivity({
+        schoolId: school._id, admin, action: "school_admin.invited",
+        description: "Initial school administrator account invitation created",
+        metadata: { email: schoolAdministrator.email, status: schoolAdministrator.status },
+        req, session,
+      });
     });
   } finally {
     await session.endSession();
