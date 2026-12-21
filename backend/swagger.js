@@ -100,6 +100,58 @@ module.exports = swaggerJsdoc({
             expiresIn: { type: "string", example: "15m" },
           },
         },
+
+        SchoolSummary: {
+          type: "object",
+          properties: {
+            id: { type: "string" }, schoolId: { type: "string" }, name: { type: "string" },
+            email: { type: "string", format: "email" }, phoneNumber: { type: "string" },
+            status: { type: "string", enum: ["active", "suspended", "deactivated"] },
+            registrationStatus: { type: "string", enum: ["pending", "approved", "rejected"] },
+            registrationSource: { type: "string", enum: ["self_registration", "admin_created"] },
+            categories: { type: "array", items: { type: "string" } },
+            createdAt: { type: "string", format: "date-time" },
+          },
+        },
+        SchoolDetails: {
+          allOf: [
+            { $ref: "#/components/schemas/SchoolSummary" },
+            { type: "object", properties: {
+              location: { type: "object" }, proprietor: { type: "object" },
+              configuration: { type: "object" }, review: { type: "object" },
+              operations: { type: "object" }, administrator: { type: "object", nullable: true },
+              activitySummary: { type: "object", nullable: true },
+            } },
+          ],
+        },
+        SchoolActivity: {
+          type: "object",
+          properties: {
+            id: { type: "string" }, schoolId: { type: "string", nullable: true },
+            actorId: { type: "string", nullable: true }, actorRole: { type: "string" },
+            action: { type: "string" }, description: { type: "string" },
+            metadata: { type: "object" }, ipAddress: { type: "string", nullable: true },
+            userAgent: { type: "string", nullable: true }, createdAt: { type: "string", format: "date-time" },
+          },
+        },
+        SchoolStatistics: {
+          type: "object",
+          properties: {
+            totalSchools: { type: "integer" }, activeSchools: { type: "integer" },
+            suspendedSchools: { type: "integer" }, deactivatedSchools: { type: "integer" },
+            pendingRegistrations: { type: "integer" }, approvedRegistrations: { type: "integer" },
+            rejectedRegistrations: { type: "integer" }, selfRegisteredSchools: { type: "integer" },
+            adminCreatedSchools: { type: "integer" }, registeredThisMonth: { type: "integer" },
+          },
+        },
+        SchoolAdminAuthData: {
+          type: "object",
+          properties: {
+            administrator: { type: "object" }, school: { type: "object" },
+            accessToken: { type: "string" }, tokenType: { type: "string" },
+            expiresIn: { type: "string" },
+          },
+        },
       },
     },
   },
