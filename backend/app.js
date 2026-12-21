@@ -9,7 +9,8 @@ const httpLogger = require("./config/httpLogger.js");
 const { apiLimiter } = require("./config/rateLimiter.js");
 const swagger = require("./swagger.js");
 const health = require("./routes/healthRoutes.route.js");
-const adminRoutes = require("./routes/adminRoutes.route.js");
+const adminRoutes = require("./routes/admin/admin.routes.js");
+const schoolRoutes = require("./routes/school/school.routes.js");
 const notFound = require("./middleware/notFound.js");
 const errorHandler = require("./middleware/errorHandler.js");
 const { sendSuccess } = require("./utils/responseStruture.js");
@@ -33,6 +34,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swagger, {
 }));
 app.use(env.API_PREFIX + "/health", health);
 app.use(env.API_PREFIX + "/admin", adminRoutes);
+app.use(env.API_PREFIX + "/school", schoolRoutes);
 app.get("/", (req, res) => sendSuccess(res, 200, "Welcome to the School Management System API", {
   documentation: "/api-docs",
   health: env.API_PREFIX + "/health",

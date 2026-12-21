@@ -20,7 +20,8 @@ module.exports = swaggerJsdoc({
     tags: [
       { name: "System", description: "System and health endpoints" },
       { name: "Authentication", description: "Authentication and account access" },
-      { name: "Platform Owner", description: "Platform Owner authentication and profile" },
+      { name: "Platform Owner", description: "Platform Owner authentication, profile, and school management" },
+      { name: "School Authentication", description: "Initial school administrator setup and login" },
       { name: "Students", description: "Student management" },
       { name: "Staff", description: "Staff management" },
       { name: "Academics", description: "Classes, subjects, sessions, and terms" },
@@ -97,6 +98,89 @@ module.exports = swaggerJsdoc({
             accessToken: { type: "string" },
             tokenType: { type: "string", example: "Bearer" },
             expiresIn: { type: "string", example: "15m" },
+          },
+        },
+
+        SchoolSummary: {
+          type: "object",
+          properties: {
+            id: { type: "string" }, schoolId: { type: "string" }, name: { type: "string" },
+            email: { type: "string", format: "email" }, phoneNumber: { type: "string" },
+            status: { type: "string", enum: ["active", "suspended", "deactivated"] },
+            registrationStatus: { type: "string", enum: ["pending", "approved", "rejected"] },
+            registrationSource: { type: "string", enum: ["self_registration", "admin_created"] },
+            categories: { type: "array", items: { type: "string" } },
+            createdAt: { type: "string", format: "date-time" },
+          },
+        },
+        SchoolDetails: {
+          allOf: [
+            { $ref: "#/components/schemas/SchoolSummary" },
+            { type: "object", properties: {
+              location: { type: "object" }, proprietor: { type: "object" },
+              configuration: { type: "object" }, review: { type: "object" },
+              operations: { type: "object" }, administrator: { type: "object", nullable: true },
+              activitySummary: { type: "object", nullable: true },
+            } },
+          ],
+        },
+        SchoolActivity: {
+          type: "object",
+          properties: {
+            id: { type: "string" }, schoolId: { type: "string", nullable: true },
+            actorId: { type: "string", nullable: true }, actorRole: { type: "string" },
+            action: { type: "string" }, description: { type: "string" },
+            metadata: { type: "object" }, ipAddress: { type: "string", nullable: true },
+            userAgent: { type: "string", nullable: true }, createdAt: { type: "string", format: "date-time" },
+          },
+        },
+        SchoolStatistics: {
+          type: "object",
+          properties: {
+            totalSchools: { type: "integer" }, activeSchools: { type: "integer" },
+            suspendedSchools: { type: "integer" }, deactivatedSchools: { type: "integer" },
+            pendingRegistrations: { type: "integer" }, approvedRegistrations: { type: "integer" },
+            rejectedRegistrations: { type: "integer" }, selfRegisteredSchools: { type: "integer" },
+            adminCreatedSchools: { type: "integer" }, registeredThisMonth: { type: "integer" },
+          },
+        },
+        SchoolAdminAuthData: {
+          type: "object",
+          properties: {
+            administrator: { type: "object" }, school: { type: "object" },
+            accessToken: { type: "string" }, tokenType: { type: "string" },
+            expiresIn: { type: "string" },
+          },
+        },
+
+        SchoolListData: {
+          type: "object",
+          properties: {
+            items: { type: "array", items: { $ref: "#/components/schemas/SchoolSummary" } },
+            pagination: { type: "object", properties: {
+              page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, pages: { type: "integer" },
+            } },
+          },
+        },
+        SchoolActivityListData: {
+          type: "object",
+          properties: {
+            items: { type: "array", items: { $ref: "#/components/schemas/SchoolActivity" } },
+            pagination: { type: "object", properties: {
+              page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, pages: { type: "integer" },
+            } },
+          },
+        },
+        SchoolCreateData: {
+          type: "object",
+          properties: {
+            school: { $ref: "#/components/schemas/SchoolDetails" },
+            administratorSetup: { type: "object", properties: {
+              status: { type: "string", example: "invited" },
+              method: { type: "string", example: "manual_secure_link" },
+              setupToken: { type: "string" },
+              expiresAt: { type: "string", format: "date-time" },
+            } },
           },
         },
       },
