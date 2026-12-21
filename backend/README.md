@@ -40,3 +40,40 @@ Profile completion requires first name, last name, phone number, residential add
 ## Verification
 
 Run npm test and npm run check from this directory. A running MongoDB instance is required to execute the seed command and API integration flows.
+
+## Runtime
+
+Node.js 24 or later is required by the current dependency set.
+
+## Super Admin school management
+
+All school management routes require a Platform Owner access token, except the public school administrator setup and login routes.
+
+- POST /api/v1/admin/schools
+- GET /api/v1/admin/schools
+- GET /api/v1/admin/schools/statistics
+- GET /api/v1/admin/schools/:schoolId
+- PATCH /api/v1/admin/schools/:schoolId/approve
+- PATCH /api/v1/admin/schools/:schoolId/reject
+- PATCH /api/v1/admin/schools/:schoolId/reconsider
+- PATCH /api/v1/admin/schools/:schoolId/activate
+- PATCH /api/v1/admin/schools/:schoolId/suspend
+- PATCH /api/v1/admin/schools/:schoolId/deactivate
+- GET /api/v1/admin/schools/:schoolId/activities
+- GET /api/v1/admin/activities
+
+School creation requires name, email, phoneNumber, and initial administrator details. Administrator details can come from the administrator object or proprietor details. The API returns a one-time account setup token to the authenticated Platform Owner. Share this token securely with the initial school administrator. It expires after 24 hours and can only be redeemed once.
+
+Initial school administrator endpoints:
+
+- POST /api/v1/school/auth/setup
+- POST /api/v1/school/auth/login
+
+School login requires schoolId, email, and password. Protected school routes must use authenticateSchool middleware. This middleware checks the administrator account and reloads the school's current registration and operational status from MongoDB on each request.
+
+School access is permitted only when registrationStatus is not rejected and status is active. A pending registration with an active operational status is allowed. Approval does not automatically activate a suspended or deactivated school. Activating a rejected school does not restore access until its registration status is reconsidered.
+
+School creation, status changes, and review actions use MongoDB transactions. Use a MongoDB replica set or sharded deployment for these operations. School, school administrator, and activity indexes are created during database connection.
+
+Swagger documentation is available at /api-docs.
+
