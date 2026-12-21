@@ -24,6 +24,7 @@ function validateCreateSchool(body = {}) {
   if (administrator.email && !EMAIL.test(String(administrator.email).trim())) errors.push(issue("Enter a valid administrator email", "administrator.email"));
   if (administrator.fullName !== undefined && (typeof administrator.fullName !== "string" || !administrator.fullName.trim() || administrator.fullName.trim().length > 160)) errors.push(issue("Administrator full name is required when administrator details are supplied", "administrator.fullName"));
   if (administrator.phoneNumber && !PHONE.test(String(administrator.phoneNumber).trim())) errors.push(issue("Enter a valid administrator phone number", "administrator.phoneNumber"));
+  if (!((administrator.fullName && administrator.email) || (proprietor.fullName && proprietor.email))) errors.push(issue("Provide the initial administrator full name and email, directly or through proprietor details", "administrator"));
   if (configuration.categories !== undefined && (!Array.isArray(configuration.categories) || !configuration.categories.length || configuration.categories.some((c) => !CATEGORIES.includes(c)))) errors.push(issue("Categories must contain one or more supported school categories", "configuration.categories"));
   const value = {
     name: typeof body.name === "string" ? body.name.trim() : body.name,
