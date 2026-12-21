@@ -153,7 +153,7 @@ async function changeRegistration(schoolObjectId, registrationStatus, admin, rea
   let school;
   try {
     await session.withTransaction(async () => {
-      school = await School.findById(schoolObjectId).session(session);
+      school = await School.findOne(schoolIdentifierQuery(schoolObjectId)).session(session);
       if (!school) throw new AppError("School not found", 404);
       if (school.registrationStatus === "rejected" && registrationStatus === "approved") {
         // Explicit approval after rejection is permitted only through reconsideration.
@@ -183,7 +183,7 @@ async function reconsiderSchool(schoolObjectId, registrationStatus, reason, admi
   let school;
   try {
     await session.withTransaction(async () => {
-      school = await School.findById(schoolObjectId).session(session);
+      school = await School.findOne(schoolIdentifierQuery(schoolObjectId)).session(session);
       if (!school) throw new AppError("School not found", 404);
       if (school.registrationStatus !== "rejected") throw new AppError("Only rejected registrations can be reconsidered", 409);
       const previous = school.registrationStatus;
@@ -206,7 +206,7 @@ async function changeOperationalStatus(schoolObjectId, status, reason, admin, re
   let school;
   try {
     await session.withTransaction(async () => {
-      school = await School.findById(schoolObjectId).session(session);
+      school = await School.findOne(schoolIdentifierQuery(schoolObjectId)).session(session);
       if (!school) throw new AppError("School not found", 404);
       if (status !== "active" && !reason) throw new AppError("A reason is required for this operation", 422);
       school.status = status;
@@ -231,9 +231,9 @@ async function changeOperationalStatus(schoolObjectId, status, reason, admin, re
 }
 
 async function getSchoolActivities(schoolObjectId, query = {}) {
-  const school = await School.exists(schoolIdentifierQuery(schoolObjectId));
+  const school = await School.findOne(schoolIdentifierQuery(schoolObjectId)).select("_id");
   if (!school) throw new AppError("School not found", 404);
-  return getActivities({ ...query, schoolId: schoolObjectId });
+  return getActivities({ ...query, schoolId: school._id });
 }
 
 async function getActivities(query = {}) {
