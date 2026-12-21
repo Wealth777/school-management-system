@@ -10,6 +10,8 @@ const schoolAdminSchema = new mongoose.Schema({
   passwordHash: { type: String, select: false, default: null },
   setupTokenHash: { type: String, select: false, default: null },
   setupTokenExpiresAt: { type: Date, default: null },
+  tokenVersion: { type: Number, default: 0, select: false },
+  lastLoginAt: { type: Date, default: null },
 }, { timestamps: true });
 
 schoolAdminSchema.index({ schoolId: 1, email: 1 }, { unique: true });
