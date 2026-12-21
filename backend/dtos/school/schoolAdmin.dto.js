@@ -1,5 +1,6 @@
 function toSchoolAdminDTO(admin) {
   if (!admin) return null;
+  
   return {
     id: String(admin._id),
     schoolId: String(admin.schoolId),
@@ -12,4 +13,5 @@ function toSchoolAdminDTO(admin) {
     createdAt: admin.createdAt ? new Date(admin.createdAt).toISOString() : null,
   };
 }
+
 module.exports = { toSchoolAdminDTO };
