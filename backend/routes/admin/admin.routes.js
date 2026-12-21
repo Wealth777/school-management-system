@@ -4,7 +4,7 @@ const profileController = require("../../controllers/admin/adminProfile.controll
 const authenticateAdmin = require("../../middleware/authenticateAdmin.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const { authLimiter } = require("../../config/rateLimiter.js");
-const { loginSchema, profilePatchSchema } = require("../../utils/adminValidation.js");
+const { loginSchema, profilePatchSchema } = require("../../validators/admin/adminAuth.validator.js");
 const schoolRoutes = require("./adminSchool.routes.js");
 
 router.post("/auth/login", authLimiter, validateRequest({ body: loginSchema }), authController.login);
