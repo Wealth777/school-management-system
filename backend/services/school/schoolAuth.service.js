@@ -42,7 +42,7 @@ async function setupAccount({ setupToken, password }, req) {
 async function login({ schoolId, email, password }, req) {
   const school = await School.findOne({ schoolId: schoolId.trim() }).select("_id schoolId name registrationStatus status");
   if (!school || !schoolAllowed(school)) throw new AppError("School account is unavailable", 403);
-  const admin = await SchoolAdmin.findOne({ schoolId: school._id, email: email.toLowerCase() }).select("+passwordHash");
+  const admin = await SchoolAdmin.findOne({ schoolId: school._id, email: email.toLowerCase() }).select("+passwordHash +tokenVersion");
   if (!admin || admin.status !== "active" || !(await comparePassword(password, admin.passwordHash))) {
     throw new AppError("Invalid school ID, email, or password", 401);
   }
