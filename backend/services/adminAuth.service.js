@@ -5,7 +5,8 @@ const Admin = require("../models/Admin.js");
 const AppError = require("../utils/AppError.js");
 const { comparePassword } = require("../utils/password.js");
 const { signAccessToken, signRefreshToken, verifyToken } = require("../utils/token.js");
-const { isProfileComplete, serializeAdmin } = require("../utils/adminProfile.js");
+const { isProfileComplete } = require("../utils/adminProfile.js");
+const { toAdminDTO } = require("../dtos/admin.dto.js");
 
 const refreshHash = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const hashMatches = (storedHash, token) => {
@@ -35,7 +36,7 @@ async function login({ email, password }) {
   admin.lastLoginAt = new Date();
   admin.refreshTokenHash = refreshHash(tokens.refreshToken);
   await admin.save();
-  return { admin: serializeAdmin(admin), ...tokens, tokenType: "Bearer" };
+  return { admin: toAdminDTO(admin), ...tokens, tokenType: "Bearer" };
 }
 
 async function refreshSession(refreshToken) {
@@ -67,7 +68,7 @@ async function refreshSession(refreshToken) {
     { new: true, runValidators: true },
   );
   if (!rotatedAdmin) throw new AppError("Invalid or expired refresh token", 401);
-  return { admin: serializeAdmin(rotatedAdmin), ...tokens, tokenType: "Bearer" };
+  return { admin: toAdminDTO(rotatedAdmin), ...tokens, tokenType: "Bearer" };
 }
 
 async function logout(adminId) {
@@ -79,12 +80,12 @@ async function logout(adminId) {
 
 async function getCurrentAdmin(admin) {
   if (!admin) throw new AppError("Admin account not found", 404);
-  return serializeAdmin(admin);
+  return toAdminDTO(admin);
 }
 
 async function getProfile(admin) {
   if (!admin) throw new AppError("Admin account not found", 404);
-  return serializeAdmin(admin);
+  return toAdminDTO(admin);
 }
 
 async function updateProfile(adminId, fields) {
@@ -94,7 +95,7 @@ async function updateProfile(adminId, fields) {
   current.profileCompleted = isProfileComplete(current.profile);
   current.profileUpdatedAt = new Date();
   await current.save();
-  return serializeAdmin(current);
+  return toAdminDTO(current);
 }
 
 module.exports = { login, refreshSession, logout, getCurrentAdmin, getProfile, updateProfile };
