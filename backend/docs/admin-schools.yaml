@@ -1,5 +1,20 @@
 openapi: 3.0.3
 paths:
+  /admin/activities:
+    get:
+      tags: [Platform Owner]
+      summary: Get platform-wide school activity
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: limit, schema: { type: integer } }
+        - { in: query, name: action, schema: { type: string } }
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: sortOrder, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200': { description: Paginated platform activity records }
+        '401': { description: Authentication required }
   /admin/schools:
     post:
       tags: [Platform Owner]
