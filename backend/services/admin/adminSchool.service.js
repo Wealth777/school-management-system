@@ -40,6 +40,7 @@ async function createSchool(input, admin, req) {
   const schoolId = "SCH-" + crypto.randomBytes(6).toString("hex").toUpperCase();
   const setupToken = crypto.randomBytes(32).toString("base64url");
   const setupTokenHash = crypto.createHash("sha256").update(setupToken).digest("hex");
+  const setupTokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   const session = await mongoose.startSession();
   let school, schoolAdministrator;
   try {
@@ -72,7 +73,7 @@ async function createSchool(input, admin, req) {
         role: "school_admin",
         status: "invited",
         setupTokenHash,
-        setupTokenExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        setupTokenExpiresAt,
       }], { session }))[0];
       await writeActivity({
         schoolId: school._id, admin, action: "school.created",
@@ -90,7 +91,7 @@ async function createSchool(input, admin, req) {
       status: "invited",
       method: "manual_secure_link",
       setupToken,
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      expiresAt: setupTokenExpiresAt.toISOString(),
     },
   };
 }
@@ -176,6 +177,7 @@ async function reconsiderSchool(schoolObjectId, registrationStatus, reason, admi
     await session.withTransaction(async () => {
       school = await School.findById(schoolObjectId).session(session);
       if (!school) throw new AppError("School not found", 404);
+      if (school.registrationStatus !== "rejected") throw new AppError("Only rejected registrations can be reconsidered", 409);
       const previous = school.registrationStatus;
       school.registrationStatus = registrationStatus;
       school.reviewedBy = actorId(admin);
