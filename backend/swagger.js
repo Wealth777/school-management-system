@@ -152,6 +152,37 @@ module.exports = swaggerJsdoc({
             expiresIn: { type: "string" },
           },
         },
+
+        SchoolListData: {
+          type: "object",
+          properties: {
+            items: { type: "array", items: { $ref: "#/components/schemas/SchoolSummary" } },
+            pagination: { type: "object", properties: {
+              page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, pages: { type: "integer" },
+            } },
+          },
+        },
+        SchoolActivityListData: {
+          type: "object",
+          properties: {
+            items: { type: "array", items: { $ref: "#/components/schemas/SchoolActivity" } },
+            pagination: { type: "object", properties: {
+              page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, pages: { type: "integer" },
+            } },
+          },
+        },
+        SchoolCreateData: {
+          type: "object",
+          properties: {
+            school: { $ref: "#/components/schemas/SchoolDetails" },
+            administratorSetup: { type: "object", properties: {
+              status: { type: "string", example: "invited" },
+              method: { type: "string", example: "manual_secure_link" },
+              setupToken: { type: "string" },
+              expiresAt: { type: "string", format: "date-time" },
+            } },
+          },
+        },
       },
     },
   },
