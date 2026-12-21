@@ -6,7 +6,7 @@ const AppError = require("../utils/AppError.js");
 const { comparePassword } = require("../utils/password.js");
 const { signAccessToken, signRefreshToken, verifyToken } = require("../utils/token.js");
 const { isProfileComplete } = require("../utils/adminProfile.js");
-const { toAdminDTO } = require("../dtos/admin.dto.js");
+const { toAdminDTO } = require("../dtos/admin/admin.dto.js");
 
 const refreshHash = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const hashMatches = (storedHash, token) => {
