@@ -25,7 +25,7 @@ const reviewHistorySchema = new mongoose.Schema({
 }, { _id: false });
 
 const schoolSchema = new mongoose.Schema({
-  schoolId: { type: String, required: true, unique: true, immutable: true, index: true },
+  schoolId: { type: String, required: true, unique: true, immutable: true },
   name: { type: String, required: true, trim: true, maxlength: 160 },
   abbreviation: { type: String, trim: true, uppercase: true, maxlength: 20 },
   schoolType: { type: String, trim: true, maxlength: 80 },
