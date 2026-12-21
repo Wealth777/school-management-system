@@ -6,6 +6,7 @@ const AppError = require("../../utils/AppError.js");
 const env = require("../../config/env.js");
 const { hashPassword, comparePassword } = require("../../utils/password.js");
 const { signAccessToken } = require("../../utils/token.js");
+const { toSchoolAdminDTO } = require("../../dtos/school/schoolAdmin.dto.js");
 
 const hashSetupToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const schoolAllowed = (school) => school && school.registrationStatus !== "rejected" && school.status === "active";
@@ -35,7 +36,7 @@ async function setupAccount({ setupToken, password }, req) {
     description: "Initial school administrator completed account setup",
     metadata: {}, ipAddress: req.ip, userAgent: req.get("user-agent"),
   });
-  return { id: String(updated._id), fullName: updated.fullName, email: updated.email, status: updated.status };
+  return toSchoolAdminDTO(updated);
 }
 
 async function login({ schoolId, email, password }, req) {
@@ -58,7 +59,7 @@ async function login({ schoolId, email, password }, req) {
     metadata: {}, ipAddress: req.ip, userAgent: req.get("user-agent"),
   });
   return {
-    administrator: { id: String(admin._id), fullName: admin.fullName, email: admin.email, role: admin.role, status: admin.status },
+    administrator: toSchoolAdminDTO(admin),
     school: { id: String(school._id), schoolId: school.schoolId, name: school.name },
     accessToken, tokenType: "Bearer", expiresIn: env.JWT_EXPIRES_IN,
   };
