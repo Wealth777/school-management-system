@@ -14,7 +14,7 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "dev:debug": "nodemon --inspect index.js",
-    "check": "node --check index.js && node --check app.js && node --check swagger.js && node --check scripts/seedAdmin.js && node --check models/Admin.js && node --check services/adminAuth.service.js && node --check controllers/adminAuth.controller.js && node --check controllers/adminProfile.controller.js && node --check middleware/authenticateAdmin.js && node --check routes/adminRoutes.route.js && node --check utils/adminProfile.js && node --check utils/adminValidation.js",
+    "check": "node --check index.js && node --check app.js && node --check swagger.js && node --check dtos/admin.dto.js && node --check scripts/seedAdmin.js && node --check models/Admin.js && node --check services/adminAuth.service.js && node --check controllers/adminAuth.controller.js && node --check controllers/adminProfile.controller.js && node --check middleware/authenticateAdmin.js && node --check routes/adminRoutes.route.js && node --check utils/adminProfile.js && node --check utils/adminValidation.js",
     "seed:admin": "node scripts/seedAdmin.js"
   },
   "keywords": ["school-management-system", "education", "school", "api"],
