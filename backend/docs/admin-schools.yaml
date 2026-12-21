@@ -1,0 +1,227 @@
+openapi: 3.0.3
+paths:
+  /admin/schools:
+    post:
+      tags: [Platform Owner]
+      summary: Create a school and its initial administrator invitation
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, phoneNumber]
+              properties:
+                name: { type: string, maxLength: 160 }
+                abbreviation: { type: string }
+                schoolType: { type: string }
+                email: { type: string, format: email }
+                phoneNumber: { type: string }
+                alternativePhoneNumber: { type: string }
+                website: { type: string, format: uri }
+                logoUrl: { type: string, format: uri }
+                location:
+                  type: object
+                  properties:
+                    country: { type: string }
+                    state: { type: string }
+                    localGovernmentArea: { type: string }
+                    city: { type: string }
+                    address: { type: string }
+                    postalCode: { type: string }
+                proprietor:
+                  type: object
+                  properties:
+                    fullName: { type: string }
+                    email: { type: string, format: email }
+                    phoneNumber: { type: string }
+                    contactAddress: { type: string }
+                configuration:
+                  type: object
+                  properties:
+                    categories:
+                      type: array
+                      items: { type: string, enum: [nursery, primary, jss, sss] }
+                    academicStructure: { type: array, items: {} }
+                    academicSession: { type: string }
+                    timezone: { type: string }
+                    registrationNumber: { type: string }
+                administrator:
+                  type: object
+                  properties:
+                    fullName: { type: string }
+                    email: { type: string, format: email }
+                    phoneNumber: { type: string }
+      responses:
+        '201': { description: School created. A one-time setup token is returned to the authenticated platform owner. }
+        '401': { description: Authentication required }
+        '409': { description: Duplicate school or administrator record }
+        '422': { description: Validation failed }
+    get:
+      tags: [Platform Owner]
+      summary: List, search, filter, and paginate schools
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: registrationStatus, schema: { type: string, enum: [pending, approved, rejected] } }
+        - { in: query, name: status, schema: { type: string, enum: [active, suspended, deactivated] } }
+        - { in: query, name: registrationSource, schema: { type: string, enum: [self_registration, admin_created] } }
+        - { in: query, name: category, schema: { type: string, enum: [nursery, primary, jss, sss] } }
+        - { in: query, name: country, schema: { type: string } }
+        - { in: query, name: state, schema: { type: string } }
+        - { in: query, name: sortBy, schema: { type: string, enum: [createdAt, name, updatedAt] } }
+        - { in: query, name: sortOrder, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200': { description: Paginated school summaries }
+        '401': { description: Authentication required }
+  /admin/schools/statistics:
+    get:
+      tags: [Platform Owner]
+      summary: Get platform-wide school statistics
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: School counts grouped by operational status, review status, source, and current-month registrations }
+        '401': { description: Authentication required }
+  /admin/schools/activities:
+    get:
+      tags: [Platform Owner]
+      summary: Get platform-wide school activity
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: limit, schema: { type: integer } }
+        - { in: query, name: action, schema: { type: string } }
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: sortOrder, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200': { description: Paginated platform activity records }
+        '401': { description: Authentication required }
+  /admin/schools/{schoolId}:
+    get:
+      tags: [Platform Owner]
+      summary: Get detailed school information
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: School details, administrator summary, review history, and activity summary }
+        '404': { description: School not found }
+  /admin/schools/{schoolId}/approve:
+    patch:
+      tags: [Platform Owner]
+      summary: Approve a pending school registration
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Updated school registration }
+        '404': { description: School not found }
+        '409': { description: Rejected registration must first be reconsidered }
+  /admin/schools/{schoolId}/reject:
+    patch:
+      tags: [Platform Owner]
+      summary: Reject a school registration
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: Updated school. School application access is denied immediately. }
+        '404': { description: School not found }
+        '422': { description: Rejection reason required }
+  /admin/schools/{schoolId}/reconsider:
+    patch:
+      tags: [Platform Owner]
+      summary: Reconsider a rejected school registration
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [registrationStatus]
+              properties:
+                registrationStatus: { type: string, enum: [pending, approved] }
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: Updated registration review state }
+        '404': { description: School not found }
+  /admin/schools/{schoolId}/activate:
+    patch:
+      tags: [Platform Owner]
+      summary: Activate a school operational account
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Operational status set to active. Rejected registrations remain blocked. }
+        '404': { description: School not found }
+  /admin/schools/{schoolId}/suspend:
+    patch:
+      tags: [Platform Owner]
+      summary: Suspend a school operational account
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: School suspended and access denied }
+        '404': { description: School not found }
+  /admin/schools/{schoolId}/deactivate:
+    patch:
+      tags: [Platform Owner]
+      summary: Deactivate a school operational account
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: School deactivated and access denied }
+        '404': { description: School not found }
+  /admin/schools/{schoolId}/activities:
+    get:
+      tags: [Platform Owner]
+      summary: Get activity for one school
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: limit, schema: { type: integer } }
+        - { in: query, name: action, schema: { type: string } }
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: sortOrder, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200': { description: Paginated school activity records }
+        '404': { description: School not found }
