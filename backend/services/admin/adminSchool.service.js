@@ -10,6 +10,8 @@ const {
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const actorId = (admin) => admin && admin._id;
+const schoolIdentifierQuery = (identifier) =>
+  mongoose.isValidObjectId(identifier) ? { _id: identifier } : { schoolId: identifier };
 const auditContext = (req) => ({
   ipAddress: req.ip,
   userAgent: req.get ? req.get("user-agent") : req.headers && req.headers["user-agent"],
@@ -136,7 +138,7 @@ async function listSchools(query = {}) {
 }
 
 async function getSchool(schoolObjectId) {
-  const school = await School.findById(schoolObjectId).lean();
+  const school = await School.findOne(schoolIdentifierQuery(schoolObjectId)).lean();
   if (!school) throw new AppError("School not found", 404);
   const [administrator, activityCount, latestActivity] = await Promise.all([
     SchoolAdmin.findOne({ schoolId: school._id }).select("fullName email phoneNumber role status").lean(),
@@ -229,7 +231,7 @@ async function changeOperationalStatus(schoolObjectId, status, reason, admin, re
 }
 
 async function getSchoolActivities(schoolObjectId, query = {}) {
-  const school = await School.exists({ _id: schoolObjectId });
+  const school = await School.exists(schoolIdentifierQuery(schoolObjectId));
   if (!school) throw new AppError("School not found", 404);
   return getActivities({ ...query, schoolId: schoolObjectId });
 }
