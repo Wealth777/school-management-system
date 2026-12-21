@@ -1,0 +1,40 @@
+openapi: 3.0.3
+paths:
+  /school/auth/setup:
+    post:
+      tags: [School Authentication]
+      summary: Complete the initial school administrator account setup
+      description: Redeems the one-time setup token returned to the platform owner during school creation. Tokens expire after 24 hours and work once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [setupToken, password]
+              properties:
+                setupToken: { type: string }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        '200': { description: School administrator account activated }
+        '400': { description: Invalid, expired, or already used setup token }
+        '422': { description: Validation failed }
+  /school/auth/login:
+    post:
+      tags: [School Authentication]
+      summary: Sign in as a school administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolId, email, password]
+              properties:
+                schoolId: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200': { description: Access token and school administrator account }
+        '401': { description: Invalid credentials }
+        '403': { description: School account is unavailable }
