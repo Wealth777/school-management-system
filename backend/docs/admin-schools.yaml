@@ -13,7 +13,16 @@ paths:
         - { in: query, name: to, schema: { type: string, format: date-time } }
         - { in: query, name: sortOrder, schema: { type: string, enum: [asc, desc] } }
       responses:
-        '200': { description: Paginated platform activity records }
+        '200':
+          description: Paginated platform activity records.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SchoolActivityListData' }
         '401': { description: Authentication required }
   /admin/schools:
     post:
@@ -69,7 +78,16 @@ paths:
                     email: { type: string, format: email }
                     phoneNumber: { type: string }
       responses:
-        '201': { description: School created. A one-time setup token is returned to the authenticated platform owner. }
+        '201':
+          description: School created with an invited administrator and one-time setup token.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SchoolCreateData' }
         '401': { description: Authentication required }
         '409': { description: Duplicate school or administrator record }
         '422': { description: Validation failed }
@@ -90,7 +108,16 @@ paths:
         - { in: query, name: sortBy, schema: { type: string, enum: [createdAt, name, updatedAt] } }
         - { in: query, name: sortOrder, schema: { type: string, enum: [asc, desc] } }
       responses:
-        '200': { description: Paginated school summaries }
+        '200':
+          description: Paginated school summaries.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SchoolListData' }
         '401': { description: Authentication required }
   /admin/schools/statistics:
     get:
@@ -98,7 +125,16 @@ paths:
       summary: Get platform-wide school statistics
       security: [{ BearerAuth: [] }]
       responses:
-        '200': { description: School counts grouped by operational status, review status, source, and current-month registrations }
+        '200':
+          description: School counts grouped by operational status, review status, source, and current-month registrations.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SchoolStatistics' }
         '401': { description: Authentication required }
   /admin/schools/activities:
     get:
@@ -123,7 +159,16 @@ paths:
       parameters:
         - { in: path, name: schoolId, required: true, schema: { type: string } }
       responses:
-        '200': { description: School details, administrator summary, review history, and activity summary }
+        '200':
+          description: School details, administrator summary, review history, and activity summary.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SchoolDetails' }
         '404': { description: School not found }
   /admin/schools/{schoolId}/approve:
     patch:
