@@ -1,9 +1,53 @@
 const router = require("express").Router();
-const controller = require("../../controllers/school/schoolAuth.controller.js");
+const authController = require("../../controllers/school/schoolAuth.controller.js");
+const registrationController = require("../../controllers/school/schoolRegistration.controller.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const { authLimiter } = require("../../config/rateLimiter.js");
-const { setupSchema, loginSchema } = require("../../validators/school/schoolAuth.validator.js");
+const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
+const {
+  setupSchema,
+  loginSchema,
+} = require("../../validators/school/schoolAuth.validator.js");
+const {
+  registrationSchema,
+  verificationSchema,
+  resendVerificationSchema,
+} = require("../../validators/school/schoolRegistration.validator.js");
 
-router.post("/auth/setup", authLimiter, validateRequest({ body: setupSchema }), controller.setup);
-router.post("/auth/login", authLimiter, validateRequest({ body: loginSchema }), controller.login);
+router.post(
+  "/register",
+  authLimiter,
+  schoolLogoUpload,
+  validateRequest({ body: registrationSchema }),
+  registrationController.register,
+);
+
+router.post(
+  "/auth/verify-email",
+  authLimiter,
+  validateRequest({ body: verificationSchema }),
+  registrationController.verifyEmail,
+);
+
+router.post(
+  "/auth/resend-verification",
+  authLimiter,
+  validateRequest({ body: resendVerificationSchema }),
+  registrationController.resendVerification,
+);
+
+router.post(
+  "/auth/setup",
+  authLimiter,
+  validateRequest({ body: setupSchema }),
+  authController.setup,
+);
+
+router.post(
+  "/auth/login",
+  authLimiter,
+  validateRequest({ body: loginSchema }),
+  authController.login,
+);
+
 module.exports = router;
