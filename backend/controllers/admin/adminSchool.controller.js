@@ -147,7 +147,6 @@ exports.platformActivities = asyncHandler(async (req, res) =>
 );
 
 const logoService = require("../../services/admin/schoolLogo.service.js");
-const { toSchoolDetailsDTO } = require("../../dtos/admin/adminSchool.dto.js");
 
 exports.updateLogo = asyncHandler(async (req, res) =>
   sendSuccess(
