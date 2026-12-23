@@ -16,6 +16,12 @@ function normalize(err) {
   } else if (err.type === "entity.too.large") {
     status = 413;
     message = "Request body is too large";
+  } else if (err.code === "LIMIT_FILE_SIZE") {
+    status = 413;
+    message = "Uploaded file exceeds the 5MB limit";
+  } else if (err.code && String(err.code).startsWith("LIMIT_")) {
+    status = 422;
+    message = "Invalid file upload request";
   } else if (err.name === "ValidationError") {
     status = 422;
     message = "Validation failed";
