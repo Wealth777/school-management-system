@@ -43,7 +43,16 @@ async function updateSchoolLogo(identifier, file, admin, req) {
   );
   if (!school) throw new AppError("School not found", 404);
 
-  const uploaded = await uploadSchoolLogo(file);
+  let uploaded;
+  try {
+    uploaded = await uploadSchoolLogo(file);
+  } catch (error) {
+    logger.error("Cloudinary school logo upload failed", {
+      schoolId: school.schoolId,
+      message: error.message,
+    });
+    throw new AppError("School logo upload failed. Please try again.", 502);
+  }
   const previousPublicId = school.logoPublicId;
 
   try {
