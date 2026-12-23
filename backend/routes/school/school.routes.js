@@ -4,6 +4,7 @@ const registrationController = require("../../controllers/school/schoolRegistrat
 const validateRequest = require("../../middleware/validateRequest.js");
 const { authLimiter } = require("../../config/rateLimiter.js");
 const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
+const authenticateSchool = require("../../middleware/authenticateSchool.js");
 const {
   setupSchema,
   loginSchema,
@@ -36,6 +37,12 @@ router.post(
   authLimiter,
   validateRequest({ body: resendVerificationSchema }),
   registrationController.resendVerification,
+);
+
+router.post(
+  "/auth/proprietor-logout",
+  authenticateSchool,
+  authController.proprietorLogout,
 );
 
 router.post(
