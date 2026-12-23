@@ -1,0 +1,57 @@
+paths:
+  /school/auth/set-proprietor-password:
+    post:
+      tags:
+        - School Authentication
+      summary: Set the first password for a verified proprietor account
+      description: This endpoint only creates the initial password. It does not reset an existing password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+      responses:
+        "200":
+          description: Proprietor password created.
+        "403":
+          description: Proprietor email has not been verified.
+        "409":
+          description: Account already has a password or is unavailable.
+  /school/auth/proprietor-login:
+    post:
+      tags:
+        - School Authentication
+      summary: Sign in as a proprietor to one of their schools
+      description: The proprietor email is the account identity. schoolId selects one of the schools linked to that proprietor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolId, email, password]
+              properties:
+                schoolId:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Proprietor access token and selected school details.
+        "401":
+          description: Invalid proprietor email or password.
+        "403":
+          description: School is unavailable or does not belong to the proprietor.
