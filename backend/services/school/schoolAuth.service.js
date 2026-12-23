@@ -134,11 +134,18 @@ async function login({ schoolId, email, password }, req) {
 
 
 async function setProprietorPassword({ email, password }) {
-  const proprietor = await Proprietor.findOne({ email, status: "active" })
-    .select("+passwordHash +tokenVersion");
+  const proprietor = await Proprietor.findOne({
+    email,
+    status: "active",
+    emailVerifiedAt: { $ne: null },
+    passwordHash: null,
+  }).select("+passwordHash +tokenVersion");
 
-  if (!proprietor || !proprietor.emailVerifiedAt) {
-    throw new AppError("Verify the proprietor email before setting a password", 403);
+  if (!proprietor) {
+    throw new AppError(
+      "The proprietor email must be verified and the account must not already have a password",
+      409,
+    );
   }
 
   proprietor.passwordHash = await hashPassword(password);
