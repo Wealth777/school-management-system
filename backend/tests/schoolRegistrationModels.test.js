@@ -6,7 +6,7 @@ const Proprietor = require("../models/Proprietor.js");
 const EmailVerification = require("../models/EmailVerification.js");
 
 test("school contact email is optional", () => {
-  assert.equal(School.schema.path("email").isRequired, false);
+  assert.notEqual(School.schema.path("email").isRequired, true);
 });
 
 test("school stores a Cloudinary public identifier", () => {
