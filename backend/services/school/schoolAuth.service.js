@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const School = require("../../models/School.js");
 const SchoolAdmin = require("../../models/SchoolAdmin.js");
+const Proprietor = require("../../models/Proprietor.js");
 const SchoolActivity = require("../../models/SchoolActivity.js");
 const AppError = require("../../utils/AppError.js");
 const env = require("../../config/env.js");
@@ -131,4 +132,92 @@ async function login({ schoolId, email, password }, req) {
   };
 }
 
-module.exports = { setupAccount, login };
+
+async function setProprietorPassword({ email, password }) {
+  const proprietor = await Proprietor.findOne({ email, status: "active" })
+    .select("+passwordHash +tokenVersion");
+
+  if (!proprietor || !proprietor.emailVerifiedAt) {
+    throw new AppError("Verify the proprietor email before setting a password", 403);
+  }
+
+  proprietor.passwordHash = await hashPassword(password);
+  proprietor.tokenVersion = (proprietor.tokenVersion || 0) + 1;
+  await proprietor.save();
+
+  return {
+    email: proprietor.email,
+    passwordSet: true,
+  };
+}
+
+async function loginProprietor({ schoolId, email, password }, req) {
+  const proprietor = await Proprietor.findOne({ email, status: "active" })
+    .select("+passwordHash +tokenVersion");
+
+  if (
+    !proprietor ||
+    !proprietor.emailVerifiedAt ||
+    !proprietor.passwordHash ||
+    !(await comparePassword(password, proprietor.passwordHash))
+  ) {
+    throw new AppError("Invalid proprietor email or password", 401);
+  }
+
+  const school = await School.findOne({
+    schoolId: schoolId.trim(),
+    proprietorId: proprietor._id,
+  }).select("_id schoolId name registrationStatus registrationSource status proprietorId");
+
+  if (
+    !school ||
+    school.status !== "active" ||
+    school.registrationStatus === "rejected"
+  ) {
+    throw new AppError("School account is unavailable", 403);
+  }
+
+  const accessToken = signAccessToken({
+    sub: String(proprietor._id),
+    role: "proprietor",
+    schoolId: String(school._id),
+    ver: proprietor.tokenVersion || 0,
+    tokenType: "access",
+    jti: crypto.randomUUID(),
+  });
+
+  proprietor.lastLoginAt = new Date();
+  await proprietor.save();
+
+  await SchoolActivity.create({
+    schoolId: school._id,
+    actorId: proprietor._id,
+    actorModel: "Proprietor",
+    actorRole: "proprietor",
+    action: "proprietor.login",
+    description: "School proprietor signed in",
+    metadata: {},
+    ipAddress: req.ip,
+    userAgent: req.get("user-agent"),
+  });
+
+  return {
+    proprietor: {
+      id: String(proprietor._id),
+      fullName: proprietor.fullName,
+      email: proprietor.email,
+      emailVerified: true,
+    },
+    school: {
+      id: String(school._id),
+      schoolId: school.schoolId,
+      name: school.name,
+      registrationStatus: school.registrationStatus,
+    },
+    accessToken,
+    tokenType: "Bearer",
+    expiresIn: env.JWT_EXPIRES_IN,
+  };
+}
+
+module.exports = { setupAccount, login, setProprietorPassword, loginProprietor };
