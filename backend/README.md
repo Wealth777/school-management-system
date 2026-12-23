@@ -77,3 +77,14 @@ School creation, status changes, and review actions use MongoDB transactions. Us
 
 Swagger documentation is available at /api-docs.
 
+## School registration migration
+
+School contact email is optional and is not used as a unique school identifier. The proprietor email is the identity used by the self-registration and verification flow.
+
+Before deploying the updated schema to an existing database, run:
+
+```sh
+npm run migrate:school-email-index
+```
+
+This drops the legacy unique index on `schools.email`. It does not delete or modify existing school records.
