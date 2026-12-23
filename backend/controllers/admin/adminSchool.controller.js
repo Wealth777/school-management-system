@@ -153,7 +153,7 @@ exports.updateLogo = asyncHandler(async (req, res) =>
     res,
     200,
     "School logo updated successfully",
-    await logoService.updateSchoolLogo(req.params.schoolId, req.file),
+    await logoService.updateSchoolLogo(req.params.schoolId, req.file, req.admin, req),
   ),
 );
 
@@ -162,6 +162,6 @@ exports.deleteLogo = asyncHandler(async (req, res) =>
     res,
     200,
     "School logo removed successfully",
-    await logoService.removeSchoolLogo(req.params.schoolId),
+    await logoService.removeSchoolLogo(req.params.schoolId, req.admin, req),
   ),
 );
