@@ -67,11 +67,15 @@ function validateRegistration(body = {}) {
   const location = parseObjectField(body.location, "location", errors);
   const configuration = parseObjectField(body.configuration, "configuration", errors);
 
-  if (
-    body.website &&
-    (typeof body.website !== "string" || !/^https?:\\/\\//i.test(body.website))
-  ) {
-    errors.push(issue("Enter a valid HTTP or HTTPS website URL", "website"));
+  if (body.website) {
+    try {
+      const websiteUrl = new URL(body.website);
+      if (!["http:", "https:"].includes(websiteUrl.protocol)) {
+        throw new Error("Unsupported website protocol");
+      }
+    } catch {
+      errors.push(issue("Enter a valid HTTP or HTTPS website URL", "website"));
+    }
   }
   if (
     body.alternativePhoneNumber &&
