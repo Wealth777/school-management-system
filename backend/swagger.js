@@ -106,7 +106,7 @@ module.exports = swaggerJsdoc({
           type: "object",
           properties: {
             id: { type: "string" }, schoolId: { type: "string" }, name: { type: "string" },
-            email: { type: "string", format: "email" }, phoneNumber: { type: "string" },
+            email: { type: "string", format: "email", nullable: true }, proprietorId: { type: "string", nullable: true }, phoneNumber: { type: "string" },
             status: { type: "string", enum: ["active", "suspended", "deactivated"] },
             registrationStatus: { type: "string", enum: ["pending", "approved", "rejected"] },
             registrationSource: { type: "string", enum: ["self_registration", "admin_created"] },
