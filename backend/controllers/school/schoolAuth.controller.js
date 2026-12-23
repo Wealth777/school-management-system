@@ -19,3 +19,21 @@ exports.login = asyncHandler(async (req, res) =>
     await service.login(req.body, req),
   ),
 );
+
+exports.setProprietorPassword = asyncHandler(async (req, res) =>
+  sendSuccess(
+    res,
+    200,
+    "Proprietor password created successfully",
+    await service.setProprietorPassword(req.body),
+  ),
+);
+
+exports.proprietorLogin = asyncHandler(async (req, res) =>
+  sendSuccess(
+    res,
+    200,
+    "Proprietor login successful",
+    await service.loginProprietor(req.body, req),
+  ),
+);
