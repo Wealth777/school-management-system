@@ -127,3 +127,17 @@ Platform Owner endpoints:
 - DELETE /api/v1/admin/schools/:schoolId/logo
 
 Both endpoints require a Platform Owner access token.
+
+## Proprietor account access
+
+After verifying the proprietor email, create the account's first password:
+
+- POST /api/v1/school/auth/set-proprietor-password
+
+The endpoint only permits first-time password creation. It does not reset an existing password.
+
+A proprietor signs in to a selected school with:
+
+- POST /api/v1/school/auth/proprietor-login
+
+The request includes `schoolId`, `email`, and `password`. The email identifies the proprietor account. The school ID selects one school linked to that proprietor. The returned access token is scoped to the selected school and works with the existing `authenticateSchool` middleware.
