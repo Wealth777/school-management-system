@@ -134,12 +134,20 @@ async function login({ schoolId, email, password }, req) {
 
 
 async function setProprietorPassword({ email, password }) {
-  const proprietor = await Proprietor.findOne({
-    email,
-    status: "active",
-    emailVerifiedAt: { $ne: null },
-    passwordHash: null,
-  }).select("+passwordHash +tokenVersion");
+  const passwordHash = await hashPassword(password);
+  const proprietor = await Proprietor.findOneAndUpdate(
+    {
+      email,
+      status: "active",
+      emailVerifiedAt: { $ne: null },
+      passwordHash: null,
+    },
+    {
+      $set: { passwordHash },
+      $inc: { tokenVersion: 1 },
+    },
+    { new: true, runValidators: true },
+  );
 
   if (!proprietor) {
     throw new AppError(
@@ -147,10 +155,6 @@ async function setProprietorPassword({ email, password }) {
       409,
     );
   }
-
-  proprietor.passwordHash = await hashPassword(password);
-  proprietor.tokenVersion = (proprietor.tokenVersion || 0) + 1;
-  await proprietor.save();
 
   return {
     email: proprietor.email,
