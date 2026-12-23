@@ -19,6 +19,7 @@ const proprietorSchema = new mongoose.Schema(
       default: "active",
       required: true,
     },
+    tokenVersion: { type: Number, default: 0, select: false },
     lastLoginAt: { type: Date, default: null },
   },
   { timestamps: true, strict: "throw" },
