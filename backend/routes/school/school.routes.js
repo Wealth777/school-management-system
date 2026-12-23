@@ -7,6 +7,8 @@ const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
 const {
   setupSchema,
   loginSchema,
+  proprietorPasswordSchema,
+  proprietorLoginSchema,
 } = require("../../validators/school/schoolAuth.validator.js");
 const {
   registrationSchema,
@@ -34,6 +36,20 @@ router.post(
   authLimiter,
   validateRequest({ body: resendVerificationSchema }),
   registrationController.resendVerification,
+);
+
+router.post(
+  "/auth/set-proprietor-password",
+  authLimiter,
+  validateRequest({ body: proprietorPasswordSchema }),
+  authController.setProprietorPassword,
+);
+
+router.post(
+  "/auth/proprietor-login",
+  authLimiter,
+  validateRequest({ body: proprietorLoginSchema }),
+  authController.proprietorLogin,
 );
 
 router.post(
