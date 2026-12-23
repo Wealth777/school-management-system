@@ -71,3 +71,15 @@ test("existing admin-created schools retain their existing access rule", () => {
     true,
   );
 });
+
+test("self-registered school without a linked proprietor is blocked", () => {
+  assert.equal(
+    isSchoolAccessAllowed({
+      registrationSource: "self_registration",
+      registrationStatus: "pending",
+      status: "active",
+      proprietorId: null,
+    }),
+    false,
+  );
+});
