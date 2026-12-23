@@ -231,4 +231,24 @@ async function loginProprietor({ schoolId, email, password }, req) {
   };
 }
 
-module.exports = { setupAccount, login, setProprietorPassword, loginProprietor };
+async function logoutProprietor(proprietorId) {
+  const proprietor = await Proprietor.findOneAndUpdate(
+    { _id: proprietorId, status: "active" },
+    { $inc: { tokenVersion: 1 } },
+    { new: true },
+  );
+
+  if (!proprietor) {
+    throw new AppError("Proprietor account was not found", 404);
+  }
+
+  return { loggedOut: true };
+}
+
+module.exports = {
+  setupAccount,
+  login,
+  setProprietorPassword,
+  loginProprietor,
+  logoutProprietor,
+};
