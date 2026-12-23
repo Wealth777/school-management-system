@@ -10,10 +10,15 @@ const { toSchoolAdminDTO } = require("../../dtos/school/schoolAdmin.dto.js");
 
 const hashSetupToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
-const schoolAllowed = (school) =>
-  school &&
-  school.registrationStatus !== "rejected" &&
-  school.status === "active";
+const schoolAllowed = (school) => {
+  if (!school || school.registrationStatus === "rejected" || school.status !== "active") {
+    return false;
+  }
+  if (school.registrationSource === "self_registration") {
+    return Boolean(school.proprietorId && school.proprietorId.emailVerifiedAt);
+  }
+  return true;
+};
 
 async function setupAccount({ setupToken, password }, req) {
   const tokenHash = hashSetupToken(setupToken);
@@ -68,9 +73,9 @@ async function setupAccount({ setupToken, password }, req) {
 }
 
 async function login({ schoolId, email, password }, req) {
-  const school = await School.findOne({ schoolId: schoolId.trim() }).select(
-    "_id schoolId name registrationStatus status",
-  );
+  const school = await School.findOne({ schoolId: schoolId.trim() })
+    .select("_id schoolId name registrationStatus registrationSource status proprietorId")
+    .populate({ path: "proprietorId", select: "emailVerifiedAt" });
 
   if (!school || !schoolAllowed(school))
     throw new AppError("School account is unavailable", 403);
