@@ -28,3 +28,21 @@ test("verification codes are stored as hashes and expire automatically", () => {
   assert.ok(indexes.some(([keys, options]) => keys.expiresAt === 1 && options.expireAfterSeconds === 0));
   assert.ok(indexes.some(([keys, options]) => keys.email === 1 && options.unique));
 });
+
+test("school email is not protected by a unique database index", () => {
+  const indexes = School.schema.indexes();
+  assert.equal(
+    indexes.some(([keys, options]) => keys.email === 1 && options.unique === true),
+    false,
+  );
+});
+
+test("government registration number index permits duplicate values", () => {
+  const indexes = School.schema.indexes();
+  assert.equal(
+    indexes.some(([keys, options]) =>
+      keys["configuration.registrationNumber"] === 1 && options.unique === true
+    ),
+    false,
+  );
+});
