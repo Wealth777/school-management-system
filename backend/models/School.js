@@ -60,6 +60,12 @@ const schoolSchema = new mongoose.Schema(
     logoUrl: { type: String, trim: true, maxlength: 2048, default: null },
     logoPublicId: { type: String, trim: true, maxlength: 255, default: null },
     location: { type: locationSchema, default: () => ({}) },
+    proprietorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Proprietor",
+      default: null,
+      index: true,
+    },
     proprietor: { type: contactSchema, default: () => ({}) },
     configuration: {
       categories: [
