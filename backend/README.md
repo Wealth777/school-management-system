@@ -141,3 +141,9 @@ A proprietor signs in to a selected school with:
 - POST /api/v1/school/auth/proprietor-login
 
 The request includes `schoolId`, `email`, and `password`. The email identifies the proprietor account. The school ID selects one school linked to that proprietor. The returned access token is scoped to the selected school and works with the existing `authenticateSchool` middleware.
+
+Proprietors can revoke all their active sessions with:
+
+- POST /api/v1/school/auth/proprietor-logout
+
+This endpoint requires a proprietor access token. It increments the proprietor token version, invalidating tokens issued for all linked schools.
