@@ -88,3 +88,42 @@ npm run migrate:school-email-index
 ```
 
 This drops the legacy unique index on `schools.email`. It does not delete or modify existing school records.
+
+## Public school self-registration
+
+The registration flow uses these endpoints:
+
+- POST /api/v1/school/register
+- POST /api/v1/school/auth/verify-email
+- POST /api/v1/school/auth/resend-verification
+
+The registration endpoint accepts multipart form data. Required fields are `name`, `phoneNumber`, `proprietorFullName`, and `proprietorEmail`. Optional fields include `email` (school contact email), `schoolType`, `website`, `alternativePhoneNumber`, `location` (JSON object), `configuration` (JSON object), `proprietorPhoneNumber`, and `logo`.
+
+The proprietor email is normalized and identifies a shared proprietor account. A proprietor account can be linked to multiple schools. School email and government registration number are optional and are not used to prevent duplicate registrations. The API generates the school ID.
+
+Logo uploads accept JPEG, PNG, and WEBP files up to 5MB. The backend checks the file signature before sending the image to Cloudinary. Cloudinary stores logos in `school-management/schools/logos`.
+
+Email verification codes contain six digits, expire after ten minutes, allow five attempts, and are single-use. Resend requests have a 60-second cooldown. The verification code and its hash are never included in API responses. If SMTP delivery fails, the school registration stays saved and the proprietor can request another code.
+
+Configure these environment variables in the deployment environment:
+
+- CLOUDINARY_CLOUD_NAME
+- CLOUDINARY_API_KEY
+- CLOUDINARY_API_SECRET
+- SMTP_HOST
+- SMTP_PORT
+- SMTP_SECURE
+- SMTP_USER
+- SMTP_PASSWORD
+- EMAIL_FROM
+
+A self-registered school cannot access protected school routes until its proprietor verifies the email. Verification does not replace the existing Super Admin approval and operational-status controls.
+
+## School logo administration
+
+Platform Owner endpoints:
+
+- PATCH /api/v1/admin/schools/:schoolId/logo
+- DELETE /api/v1/admin/schools/:schoolId/logo
+
+Both endpoints require a Platform Owner access token.
