@@ -145,3 +145,24 @@ exports.platformActivities = asyncHandler(async (req, res) =>
     await service.getActivities(req.query),
   ),
 );
+
+const logoService = require("../../services/admin/schoolLogo.service.js");
+const { toSchoolDetailsDTO } = require("../../dtos/admin/adminSchool.dto.js");
+
+exports.updateLogo = asyncHandler(async (req, res) =>
+  sendSuccess(
+    res,
+    200,
+    "School logo updated successfully",
+    await logoService.updateSchoolLogo(req.params.schoolId, req.file),
+  ),
+);
+
+exports.deleteLogo = asyncHandler(async (req, res) =>
+  sendSuccess(
+    res,
+    200,
+    "School logo removed successfully",
+    await logoService.removeSchoolLogo(req.params.schoolId),
+  ),
+);
