@@ -1,4 +1,5 @@
 const School = require("../../models/School.js");
+const SchoolActivity = require("../../models/SchoolActivity.js");
 const AppError = require("../../utils/AppError.js");
 const logger = require("../../logger.js");
 const { isSupportedImage } = require("../../utils/imageSignature.js");
@@ -8,7 +9,30 @@ const {
 } = require("../storage/cloudinary.service.js");
 const { toSchoolDetailsDTO } = require("../../dtos/admin/adminSchool.dto.js");
 
-async function updateSchoolLogo(identifier, file) {
+
+async function writeLogoActivity(school, admin, req, action, description) {
+  try {
+    await SchoolActivity.create({
+      schoolId: school._id,
+      actorId: admin && admin._id,
+      actorModel: "Admin",
+      actorRole: "platform_owner",
+      action,
+      description,
+      metadata: { schoolId: school.schoolId },
+      ipAddress: req && req.ip,
+      userAgent: req && req.get ? req.get("user-agent") : undefined,
+    });
+  } catch (error) {
+    logger.error("School logo audit event failed", {
+      schoolId: school.schoolId,
+      action,
+      message: error.message,
+    });
+  }
+}
+
+async function updateSchoolLogo(identifier, file, admin, req) {
   if (!file) throw new AppError("A school logo file is required", 422);
   if (!isSupportedImage(file.buffer, file.mimetype)) {
     throw new AppError("The uploaded logo content is not a valid JPEG, PNG, or WEBP image", 422);
@@ -38,6 +62,14 @@ async function updateSchoolLogo(identifier, file) {
     throw error;
   }
 
+  await writeLogoActivity(
+    school,
+    admin,
+    req,
+    "school.logo_updated",
+    "School logo was updated by the platform owner",
+  );
+
   if (previousPublicId && previousPublicId !== uploaded.logoPublicId) {
     try {
       await deleteSchoolLogo(previousPublicId);
@@ -52,7 +84,7 @@ async function updateSchoolLogo(identifier, file) {
   return toSchoolDetailsDTO(school);
 }
 
-async function removeSchoolLogo(identifier) {
+async function removeSchoolLogo(identifier, admin, req) {
   const school = await School.findOne(
     /^[a-f\d]{24}$/i.test(identifier) ? { _id: identifier } : { schoolId: identifier },
   );
@@ -88,6 +120,14 @@ async function removeSchoolLogo(identifier) {
     }
     throw new AppError("Logo removal failed. The previous logo reference was restored when possible.", 502);
   }
+
+  await writeLogoActivity(
+    school,
+    admin,
+    req,
+    "school.logo_removed",
+    "School logo was removed by the platform owner",
+  );
 
   return toSchoolDetailsDTO(school);
 }
