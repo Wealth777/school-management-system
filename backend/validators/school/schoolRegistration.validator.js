@@ -1,5 +1,6 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9][0-9\s().-]{6,23}$/;
+const CATEGORIES = ["nursery", "primary", "jss", "sss"];
 const issue = (message, field) => ({ message, path: field ? [field] : [] });
 
 function parseObjectField(value, field, errors) {
