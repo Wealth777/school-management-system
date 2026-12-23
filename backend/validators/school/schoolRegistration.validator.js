@@ -109,7 +109,7 @@ const verificationSchema = {
     const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
     const otp = typeof input.otp === "string" ? input.otp.trim() : "";
     if (!EMAIL.test(email)) errors.push(issue("A valid email is required", "email"));
-    if (!/^\\d{6}$/.test(otp)) errors.push(issue("A six-digit verification code is required", "otp"));
+    if (!/^\d{6}$/.test(otp)) errors.push(issue("A six-digit verification code is required", "otp"));
     const value = { email, otp };
     return errors.length ? { value, error: { details: errors } } : { value };
   },
