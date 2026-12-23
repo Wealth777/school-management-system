@@ -55,3 +55,18 @@ paths:
           description: Invalid proprietor email or password.
         "403":
           description: School is unavailable or does not belong to the proprietor.
+
+  /school/auth/proprietor-logout:
+    post:
+      tags:
+        - School Authentication
+      summary: Sign out a proprietor and revoke all active proprietor access tokens
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Proprietor session revoked.
+        "401":
+          description: Authentication token is invalid or expired.
+        "403":
+          description: Token does not belong to a proprietor account.
