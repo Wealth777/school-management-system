@@ -1,0 +1,106 @@
+paths:
+  /school/register:
+    post:
+      tags:
+        - School Registration
+      summary: Register a school and create or link its proprietor account
+      description: Accepts school details and proprietor details as multipart form data. School email and government registration number are optional. A proprietor email verification code is sent when verification is required.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - name
+                - phoneNumber
+                - proprietorFullName
+                - proprietorEmail
+              properties:
+                name:
+                  type: string
+                  maxLength: 160
+                schoolType:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                  nullable: true
+                  description: Optional school contact email. Not used as a unique identifier.
+                phoneNumber:
+                  type: string
+                alternativePhoneNumber:
+                  type: string
+                website:
+                  type: string
+                  format: uri
+                location:
+                  type: string
+                  description: JSON object containing country, state, LGA, city, and address fields.
+                configuration:
+                  type: string
+                  description: JSON object containing categories, academic structure, session, timezone, and optional registration number.
+                proprietorFullName:
+                  type: string
+                proprietorEmail:
+                  type: string
+                  format: email
+                  description: Normalized proprietor account identity.
+                proprietorPhoneNumber:
+                  type: string
+                logo:
+                  type: string
+                  format: binary
+                  description: Optional JPEG, PNG, or WEBP image, maximum 5MB.
+      responses:
+        "201":
+          description: Registration submitted. Email verification status is included in the response.
+        "422":
+          description: Validation or image signature error.
+        "502":
+          description: Logo storage service failed.
+  /school/auth/verify-email:
+    post:
+      tags:
+        - School Registration
+      summary: Verify a proprietor email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email:
+                  type: string
+                  format: email
+                otp:
+                  type: string
+                  pattern: '^\\d{6}$'
+      responses:
+        "200":
+          description: Email verified successfully.
+        "400":
+          description: Code is invalid, expired, consumed, or locked.
+  /school/auth/resend-verification:
+    post:
+      tags:
+        - School Registration
+      summary: Request another proprietor verification code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        "200":
+          description: Generic response to prevent account enumeration.
+        "429":
+          description: Verification resend cooldown is active.
