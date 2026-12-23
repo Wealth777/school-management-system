@@ -49,16 +49,23 @@ const schoolSchema = new mongoose.Schema(
     schoolType: { type: String, trim: true, maxlength: 80 },
     email: {
       type: String,
-      required: true,
       lowercase: true,
       trim: true,
       maxlength: 254,
+      default: null,
     },
     phoneNumber: { type: String, required: true, trim: true, maxlength: 25 },
     alternativePhoneNumber: { type: String, trim: true, maxlength: 25 },
     website: { type: String, trim: true, maxlength: 2048 },
-    logoUrl: { type: String, trim: true, maxlength: 2048 },
+    logoUrl: { type: String, trim: true, maxlength: 2048, default: null },
+    logoPublicId: { type: String, trim: true, maxlength: 255, default: null },
     location: { type: locationSchema, default: () => ({}) },
+    proprietorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Proprietor",
+      default: null,
+      index: true,
+    },
     proprietor: { type: contactSchema, default: () => ({}) },
     configuration: {
       categories: [
@@ -146,7 +153,6 @@ const schoolSchema = new mongoose.Schema(
   { timestamps: true, minimize: false, strict: "throw" },
 );
 
-schoolSchema.index({ email: 1 }, { unique: true });
 schoolSchema.index({ name: 1 });
 schoolSchema.index({ "configuration.registrationNumber": 1 }, { sparse: true });
 schoolSchema.index({ registrationSource: 1, createdAt: -1 });

@@ -22,6 +22,7 @@ module.exports = swaggerJsdoc({
       { name: "Authentication", description: "Authentication and account access" },
       { name: "Platform Owner", description: "Platform Owner authentication, profile, and school management" },
       { name: "School Authentication", description: "Initial school administrator setup and login" },
+      { name: "School Registration", description: "School registration, proprietor verification, and logo management" },
       { name: "Students", description: "Student management" },
       { name: "Staff", description: "Staff management" },
       { name: "Academics", description: "Classes, subjects, sessions, and terms" },
@@ -105,7 +106,7 @@ module.exports = swaggerJsdoc({
           type: "object",
           properties: {
             id: { type: "string" }, schoolId: { type: "string" }, name: { type: "string" },
-            email: { type: "string", format: "email" }, phoneNumber: { type: "string" },
+            email: { type: "string", format: "email", nullable: true }, proprietorId: { type: "string", nullable: true }, phoneNumber: { type: "string" },
             status: { type: "string", enum: ["active", "suspended", "deactivated"] },
             registrationStatus: { type: "string", enum: ["pending", "approved", "rejected"] },
             registrationSource: { type: "string", enum: ["self_registration", "admin_created"] },

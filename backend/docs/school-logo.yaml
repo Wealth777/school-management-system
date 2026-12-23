@@ -1,0 +1,54 @@
+paths:
+  /admin/schools/{schoolId}/logo:
+    patch:
+      tags:
+        - Platform Owner
+      summary: Replace a school's logo
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [logo]
+              properties:
+                logo:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG, or WEBP image, maximum 5MB.
+      responses:
+        "200":
+          description: School logo updated.
+        "413":
+          description: Uploaded image exceeds 5MB.
+        "422":
+          description: Unsupported or invalid image content.
+        "502":
+          description: Cloudinary upload failed.
+    delete:
+      tags:
+        - Platform Owner
+      summary: Remove a school's logo
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: School logo removed.
+        "404":
+          description: School not found.
+        "502":
+          description: Cloudinary deletion failed and database rollback was attempted.

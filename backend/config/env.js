@@ -64,6 +64,15 @@ const env = {
       ? prod
       : process.env.COOKIE_SECURE === "true",
   API_SERVER_URL: process.env.API_SERVER_URL || null,
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || null,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || null,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || null,
+  SMTP_HOST: process.env.SMTP_HOST || null,
+  SMTP_PORT: int("SMTP_PORT", process.env.SMTP_PORT, 587, 1, 65535),
+  SMTP_SECURE: process.env.SMTP_SECURE === "true",
+  SMTP_USER: process.env.SMTP_USER || null,
+  SMTP_PASSWORD: process.env.SMTP_PASSWORD || null,
+  EMAIL_FROM: process.env.EMAIL_FROM || null,
 };
 
 

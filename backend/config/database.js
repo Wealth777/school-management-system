@@ -21,10 +21,14 @@ async function connectDatabase() {
       const School = require("../models/School.js");
       const SchoolAdmin = require("../models/SchoolAdmin.js");
       const SchoolActivity = require("../models/SchoolActivity.js");
+      const Proprietor = require("../models/Proprietor.js");
+      const EmailVerification = require("../models/EmailVerification.js");
       await Promise.all([
         School.createIndexes(),
         SchoolAdmin.createIndexes(),
         SchoolActivity.createIndexes(),
+        Proprietor.createIndexes(),
+        EmailVerification.createIndexes(),
       ]);
       logger.info("MongoDB connection and school indexes established");
       return c.connection;

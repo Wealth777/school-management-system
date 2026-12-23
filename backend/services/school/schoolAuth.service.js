@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const School = require("../../models/School.js");
 const SchoolAdmin = require("../../models/SchoolAdmin.js");
+const Proprietor = require("../../models/Proprietor.js");
 const SchoolActivity = require("../../models/SchoolActivity.js");
 const AppError = require("../../utils/AppError.js");
 const env = require("../../config/env.js");
@@ -10,10 +11,15 @@ const { toSchoolAdminDTO } = require("../../dtos/school/schoolAdmin.dto.js");
 
 const hashSetupToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
-const schoolAllowed = (school) =>
-  school &&
-  school.registrationStatus !== "rejected" &&
-  school.status === "active";
+const schoolAllowed = (school) => {
+  if (!school || school.registrationStatus === "rejected" || school.status !== "active") {
+    return false;
+  }
+  if (school.registrationSource === "self_registration") {
+    return Boolean(school.proprietorId && school.proprietorId.emailVerifiedAt);
+  }
+  return true;
+};
 
 async function setupAccount({ setupToken, password }, req) {
   const tokenHash = hashSetupToken(setupToken);
@@ -68,9 +74,9 @@ async function setupAccount({ setupToken, password }, req) {
 }
 
 async function login({ schoolId, email, password }, req) {
-  const school = await School.findOne({ schoolId: schoolId.trim() }).select(
-    "_id schoolId name registrationStatus status",
-  );
+  const school = await School.findOne({ schoolId: schoolId.trim() })
+    .select("_id schoolId name registrationStatus registrationSource status proprietorId")
+    .populate({ path: "proprietorId", select: "emailVerifiedAt" });
 
   if (!school || !schoolAllowed(school))
     throw new AppError("School account is unavailable", 403);
@@ -126,4 +132,123 @@ async function login({ schoolId, email, password }, req) {
   };
 }
 
-module.exports = { setupAccount, login };
+
+async function setProprietorPassword({ email, password }) {
+  const passwordHash = await hashPassword(password);
+  const proprietor = await Proprietor.findOneAndUpdate(
+    {
+      email,
+      status: "active",
+      emailVerifiedAt: { $ne: null },
+      passwordHash: null,
+    },
+    {
+      $set: { passwordHash },
+      $inc: { tokenVersion: 1 },
+    },
+    { new: true, runValidators: true },
+  );
+
+  if (!proprietor) {
+    throw new AppError(
+      "The proprietor email must be verified and the account must not already have a password",
+      409,
+    );
+  }
+
+  return {
+    email: proprietor.email,
+    passwordSet: true,
+  };
+}
+
+async function loginProprietor({ schoolId, email, password }, req) {
+  const proprietor = await Proprietor.findOne({ email, status: "active" })
+    .select("+passwordHash +tokenVersion");
+
+  if (
+    !proprietor ||
+    !proprietor.emailVerifiedAt ||
+    !proprietor.passwordHash ||
+    !(await comparePassword(password, proprietor.passwordHash))
+  ) {
+    throw new AppError("Invalid proprietor email or password", 401);
+  }
+
+  const school = await School.findOne({
+    schoolId: schoolId.trim(),
+    proprietorId: proprietor._id,
+  }).select("_id schoolId name registrationStatus registrationSource status proprietorId");
+
+  if (
+    !school ||
+    school.status !== "active" ||
+    school.registrationStatus === "rejected"
+  ) {
+    throw new AppError("School account is unavailable", 403);
+  }
+
+  const accessToken = signAccessToken({
+    sub: String(proprietor._id),
+    role: "proprietor",
+    schoolId: String(school._id),
+    ver: proprietor.tokenVersion || 0,
+    tokenType: "access",
+    jti: crypto.randomUUID(),
+  });
+
+  proprietor.lastLoginAt = new Date();
+  await proprietor.save();
+
+  await SchoolActivity.create({
+    schoolId: school._id,
+    actorId: proprietor._id,
+    actorModel: "Proprietor",
+    actorRole: "proprietor",
+    action: "proprietor.login",
+    description: "School proprietor signed in",
+    metadata: {},
+    ipAddress: req.ip,
+    userAgent: req.get("user-agent"),
+  });
+
+  return {
+    proprietor: {
+      id: String(proprietor._id),
+      fullName: proprietor.fullName,
+      email: proprietor.email,
+      emailVerified: true,
+    },
+    school: {
+      id: String(school._id),
+      schoolId: school.schoolId,
+      name: school.name,
+      registrationStatus: school.registrationStatus,
+    },
+    accessToken,
+    tokenType: "Bearer",
+    expiresIn: env.JWT_EXPIRES_IN,
+  };
+}
+
+async function logoutProprietor(proprietorId) {
+  const proprietor = await Proprietor.findOneAndUpdate(
+    { _id: proprietorId, status: "active" },
+    { $inc: { tokenVersion: 1 } },
+    { new: true },
+  );
+
+  if (!proprietor) {
+    throw new AppError("Proprietor account was not found", 404);
+  }
+
+  return { loggedOut: true };
+}
+
+module.exports = {
+  setupAccount,
+  login,
+  setProprietorPassword,
+  loginProprietor,
+  logoutProprietor,
+};

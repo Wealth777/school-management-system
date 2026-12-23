@@ -9,7 +9,7 @@ function validateCreateSchool(body = {}) {
   const allowed = ["name","abbreviation","schoolType","email","phoneNumber","alternativePhoneNumber","website","logoUrl","location","proprietor","configuration","administrator"];
   Object.keys(body).forEach((key) => { if (!allowed.includes(key)) errors.push(issue("Unexpected field", key)); });
   if (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 160) errors.push(issue("School name is required and must not exceed 160 characters", "name"));
-  if (typeof body.email !== "string" || !EMAIL.test(body.email.trim())) errors.push(issue("A valid school email is required", "email"));
+  if (body.email !== undefined && body.email !== null && body.email !== "" && (typeof body.email !== "string" || !EMAIL.test(body.email.trim()))) errors.push(issue("Enter a valid school email when supplied", "email"));
   if (typeof body.phoneNumber !== "string" || !PHONE.test(body.phoneNumber.trim())) errors.push(issue("A valid school phone number is required", "phoneNumber"));
   for (const key of ["website", "logoUrl"]) if (body[key] !== undefined && body[key] !== "" && (typeof body[key] !== "string" || !/^https?:\/\//i.test(body[key]))) errors.push(issue("Enter a valid HTTP or HTTPS URL", key));
   const location = body.location || {};
@@ -30,7 +30,7 @@ function validateCreateSchool(body = {}) {
     name: typeof body.name === "string" ? body.name.trim() : body.name,
     abbreviation: body.abbreviation,
     schoolType: body.schoolType,
-    email: typeof body.email === "string" ? body.email.trim().toLowerCase() : body.email,
+    email: typeof body.email === "string" && body.email.trim() ? body.email.trim().toLowerCase() : null,
     phoneNumber: typeof body.phoneNumber === "string" ? body.phoneNumber.trim() : body.phoneNumber,
     alternativePhoneNumber: body.alternativePhoneNumber,
     website: body.website,

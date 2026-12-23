@@ -23,3 +23,13 @@ test("reconsideration only accepts pending or approved", () => {
   assert.ok(reconsiderSchema.validate({ registrationStatus: "rejected" }).error);
   assert.equal(reconsiderSchema.validate({ registrationStatus: "approved" }).error, undefined);
 });
+
+test("platform owner can create a school without a school contact email", () => {
+  const result = createSchoolSchema.validate({
+    name: "No Email Academy",
+    phoneNumber: "08012345678",
+    proprietor: { fullName: "Owner User", email: "owner@example.com" },
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.value.email, null);
+});

@@ -77,3 +77,73 @@ School creation, status changes, and review actions use MongoDB transactions. Us
 
 Swagger documentation is available at /api-docs.
 
+## School registration migration
+
+School contact email is optional and is not used as a unique school identifier. The proprietor email is the identity used by the self-registration and verification flow.
+
+Before deploying the updated schema to an existing database, run:
+
+```sh
+npm run migrate:school-email-index
+```
+
+This drops the legacy unique index on `schools.email`. It does not delete or modify existing school records.
+
+## Public school self-registration
+
+The registration flow uses these endpoints:
+
+- POST /api/v1/school/register
+- POST /api/v1/school/auth/verify-email
+- POST /api/v1/school/auth/resend-verification
+
+The registration endpoint accepts multipart form data. Required fields are `name`, `phoneNumber`, `proprietorFullName`, and `proprietorEmail`. Optional fields include `email` (school contact email), `schoolType`, `website`, `alternativePhoneNumber`, `location` (JSON object), `configuration` (JSON object), `proprietorPhoneNumber`, and `logo`.
+
+The proprietor email is normalized and identifies a shared proprietor account. A proprietor account can be linked to multiple schools. School email and government registration number are optional and are not used to prevent duplicate registrations. The API generates the school ID.
+
+Logo uploads accept JPEG, PNG, and WEBP files up to 5MB. The backend checks the file signature before sending the image to Cloudinary. Cloudinary stores logos in `school-management/schools/logos`.
+
+Email verification codes contain six digits, expire after ten minutes, allow five attempts, and are single-use. Resend requests have a 60-second cooldown. The verification code and its hash are never included in API responses. If SMTP delivery fails, the school registration stays saved and the proprietor can request another code.
+
+Configure these environment variables in the deployment environment:
+
+- CLOUDINARY_CLOUD_NAME
+- CLOUDINARY_API_KEY
+- CLOUDINARY_API_SECRET
+- SMTP_HOST
+- SMTP_PORT
+- SMTP_SECURE
+- SMTP_USER
+- SMTP_PASSWORD
+- EMAIL_FROM
+
+A self-registered school cannot access protected school routes until its proprietor verifies the email. Verification does not replace the existing Super Admin approval and operational-status controls.
+
+## School logo administration
+
+Platform Owner endpoints:
+
+- PATCH /api/v1/admin/schools/:schoolId/logo
+- DELETE /api/v1/admin/schools/:schoolId/logo
+
+Both endpoints require a Platform Owner access token.
+
+## Proprietor account access
+
+After verifying the proprietor email, create the account's first password:
+
+- POST /api/v1/school/auth/set-proprietor-password
+
+The endpoint only permits first-time password creation. It does not reset an existing password.
+
+A proprietor signs in to a selected school with:
+
+- POST /api/v1/school/auth/proprietor-login
+
+The request includes `schoolId`, `email`, and `password`. The email identifies the proprietor account. The school ID selects one school linked to that proprietor. The returned access token is scoped to the selected school and works with the existing `authenticateSchool` middleware.
+
+Proprietors can revoke all their active sessions with:
+
+- POST /api/v1/school/auth/proprietor-logout
+
+This endpoint requires a proprietor access token. It increments the proprietor token version, invalidating tokens issued for all linked schools.

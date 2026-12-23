@@ -81,13 +81,6 @@ async function createSchool(input, admin, req) {
 
   try {
     await session.withTransaction(async () => {
-      const duplicate = await School.findOne({ email: input.email }).session(
-        session,
-      );
-
-      if (duplicate)
-        throw new AppError("A school with this email already exists", 409);
-
       school = (
         await School.create(
           [

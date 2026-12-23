@@ -15,7 +15,7 @@ const schoolActivitySchema = new mongoose.Schema(
     },
     actorModel: {
       type: String,
-      enum: ["Admin", "SchoolAdmin"],
+      enum: ["Admin", "SchoolAdmin", "Proprietor"],
       default: "Admin",
     },
     actorRole: { type: String, required: true, maxlength: 60 },
