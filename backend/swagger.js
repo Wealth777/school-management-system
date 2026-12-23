@@ -22,6 +22,7 @@ module.exports = swaggerJsdoc({
       { name: "Authentication", description: "Authentication and account access" },
       { name: "Platform Owner", description: "Platform Owner authentication, profile, and school management" },
       { name: "School Authentication", description: "Initial school administrator setup and login" },
+      { name: "School Registration", description: "School registration, proprietor verification, and logo management" },
       { name: "Students", description: "Student management" },
       { name: "Staff", description: "Staff management" },
       { name: "Academics", description: "Classes, subjects, sessions, and terms" },
