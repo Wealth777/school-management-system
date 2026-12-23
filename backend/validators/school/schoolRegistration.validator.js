@@ -67,6 +67,34 @@ function validateRegistration(body = {}) {
   const location = parseObjectField(body.location, "location", errors);
   const configuration = parseObjectField(body.configuration, "configuration", errors);
 
+  if (
+    body.website &&
+    (typeof body.website !== "string" || !/^https?:\\/\\//i.test(body.website))
+  ) {
+    errors.push(issue("Enter a valid HTTP or HTTPS website URL", "website"));
+  }
+  if (
+    body.alternativePhoneNumber &&
+    !PHONE.test(String(body.alternativePhoneNumber).trim())
+  ) {
+    errors.push(issue("Enter a valid alternative school phone number", "alternativePhoneNumber"));
+  }
+  if (
+    configuration.categories !== undefined &&
+    (!Array.isArray(configuration.categories) ||
+      configuration.categories.some((category) => !CATEGORIES.includes(category)))
+  ) {
+    errors.push(issue("Categories must contain supported school categories", "configuration.categories"));
+  }
+  if (
+    configuration.registrationNumber !== undefined &&
+    configuration.registrationNumber !== null &&
+    (typeof configuration.registrationNumber !== "string" ||
+      configuration.registrationNumber.trim().length > 80)
+  ) {
+    errors.push(issue("Registration number must not exceed 80 characters", "configuration.registrationNumber"));
+  }
+
   const value = {
     name: typeof name === "string" ? name.trim() : name,
     schoolType: typeof body.schoolType === "string" ? body.schoolType.trim() : undefined,
