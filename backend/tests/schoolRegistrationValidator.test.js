@@ -47,3 +47,29 @@ test("resend schema normalizes proprietor email", () => {
   assert.equal(result.error, undefined);
   assert.equal(result.value.email, "owner@example.com");
 });
+
+test("school registration rejects unsupported academic categories", () => {
+  const result = validateRegistration({
+    name: "Sample Academy",
+    phoneNumber: "+2348012345678",
+    proprietorFullName: "Ada Example",
+    proprietorEmail: "ada@example.com",
+    configuration: { categories: ["college"] },
+  });
+  assert.ok(result.error);
+  assert.ok(result.error.details.some((item) => item.path[0] === "configuration.categories"));
+});
+
+test("school registration validates optional website and alternative phone", () => {
+  const result = validateRegistration({
+    name: "Sample Academy",
+    phoneNumber: "+2348012345678",
+    alternativePhoneNumber: "invalid",
+    website: "javascript:alert(1)",
+    proprietorFullName: "Ada Example",
+    proprietorEmail: "ada@example.com",
+  });
+  assert.ok(result.error);
+  assert.ok(result.error.details.some((item) => item.path[0] === "website"));
+  assert.ok(result.error.details.some((item) => item.path[0] === "alternativePhoneNumber"));
+});
