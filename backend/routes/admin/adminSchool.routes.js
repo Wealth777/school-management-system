@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const controller = require("../../controllers/admin/adminSchool.controller.js");
+const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const {
   createSchoolSchema,
@@ -66,6 +67,19 @@ router.patch(
   "/:schoolId/deactivate",
   validateRequest({ params: schoolIdSchema, body: reasonSchema }),
   controller.deactivate,
+);
+
+router.patch(
+  "/:schoolId/logo",
+  validateRequest({ params: schoolIdSchema }),
+  schoolLogoUpload,
+  controller.updateLogo,
+);
+
+router.delete(
+  "/:schoolId/logo",
+  validateRequest({ params: schoolIdSchema }),
+  controller.deleteLogo,
 );
 
 router.get(
