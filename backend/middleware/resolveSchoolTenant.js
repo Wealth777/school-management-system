@@ -5,7 +5,11 @@ const env = require("../config/env.js");
 const { validateSchoolSlug } = require("../utils/schoolIdentity.js");
 
 function hostnameFromHostHeader(value) {
-  if (typeof value !== "string" || !value || value.length > 255 || /[,/@\\s]/.test(value)) {
+  if (typeof value !== "string" || !value || value.length > 255) {
+    throw new AppError("Invalid request hostname", 400);
+  }
+  const hasInvalidCharacter = [",", "/", "@", String.fromCharCode(92)].some((character) => value.includes(character));
+  if (hasInvalidCharacter || /\s/.test(value)) {
     throw new AppError("Invalid request hostname", 400);
   }
   const match = value.match(/^([a-zA-Z0-9.-]+)(?::([0-9]{1,5}))?$/);

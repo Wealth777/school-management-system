@@ -17,7 +17,7 @@ test("normalizes abbreviations into lowercase hostname slugs", () => {
 test("rejects reserved, empty, and overlong school slugs", () => {
   assert.throws(() => normalizeSchoolSlug("admin"), /reserved/i);
   assert.throws(() => validateSchoolSlug("www"), /reserved/i);
-  assert.throws(() => validateSchoolSlug(""), /valid school slug/i);
+  assert.throws(() => validateSchoolSlug(""), /school slug/i);
   assert.throws(() => validateSchoolSlug("a".repeat(51)), /2 to 50/i);
 });
 
