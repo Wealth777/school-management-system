@@ -19,10 +19,13 @@ module.exports = asyncHandler(async (req, res, next) => {
     throw new AppError("Invalid or expired authentication token", 401);
   }
 
+  if (!req.school) throw new AppError("School tenant context is required", 403);
+
   if (
     claims.tokenType !== "access" ||
     !claims.sub ||
     !claims.schoolId ||
+    claims.schoolId !== String(req.school._id) ||
     !Number.isInteger(claims.ver)
   ) {
     throw new AppError("Invalid school access token", 401);
@@ -41,7 +44,7 @@ module.exports = asyncHandler(async (req, res, next) => {
     }
 
     const school = await School.findOne({
-      _id: claims.schoolId,
+      _id: req.school._id,
       proprietorId: proprietor._id,
     }).select("_id");
 
@@ -68,14 +71,14 @@ module.exports = asyncHandler(async (req, res, next) => {
   if (
     !admin ||
     admin.status !== "active" ||
-    String(admin.schoolId) !== claims.schoolId ||
+    String(admin.schoolId) !== String(req.school._id) ||
     (admin.tokenVersion || 0) !== claims.ver
   ) {
     throw new AppError("School administrator session is no longer valid", 401);
   }
 
   req.schoolAdmin = admin;
-  req.schoolId = String(admin.schoolId);
+  req.schoolId = String(req.school._id);
   req.auth = {
     sub: String(admin._id),
     role: "school_admin",

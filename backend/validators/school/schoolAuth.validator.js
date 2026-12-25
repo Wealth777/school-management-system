@@ -14,10 +14,9 @@ function validateSetup(body = {}) {
 }
 function validateLogin(body = {}) {
   const errors = [];
-  if (typeof body.schoolId !== "string" || !body.schoolId.trim()) errors.push(issue("School ID is required", "schoolId"));
   if (typeof body.email !== "string" || !EMAIL.test(body.email.trim())) errors.push(issue("A valid email is required", "email"));
   if (typeof body.password !== "string" || !body.password.length || body.password.length > 128) errors.push(issue("Password is required", "password"));
-  return { value: { schoolId: typeof body.schoolId === "string" ? body.schoolId.trim() : body.schoolId, email: typeof body.email === "string" ? body.email.trim().toLowerCase() : body.email, password: body.password }, errors };
+  return { value: { email: typeof body.email === "string" ? body.email.trim().toLowerCase() : body.email, password: body.password }, errors };
 }
 
 function validateProprietorPassword(body = {}) {
@@ -39,9 +38,6 @@ function validateProprietorPassword(body = {}) {
 
 function validateProprietorLogin(body = {}) {
   const errors = [];
-  if (typeof body.schoolId !== "string" || !body.schoolId.trim()) {
-    errors.push(issue("School ID is required", "schoolId"));
-  }
   if (typeof body.email !== "string" || !EMAIL.test(body.email.trim())) {
     errors.push(issue("A valid proprietor email is required", "email"));
   }
@@ -50,7 +46,6 @@ function validateProprietorLogin(body = {}) {
   }
   return {
     value: {
-      schoolId: typeof body.schoolId === "string" ? body.schoolId.trim() : body.schoolId,
       email: typeof body.email === "string" ? body.email.trim().toLowerCase() : body.email,
       password: body.password,
     },

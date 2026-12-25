@@ -22,6 +22,7 @@ const schoolAllowed = (school) => {
 };
 
 async function setupAccount({ setupToken, password }, req) {
+  if (!req.school) throw new AppError("School tenant context is required", 403);
   const tokenHash = hashSetupToken(setupToken);
 
   const admin = await SchoolAdmin.findOne({
@@ -30,7 +31,7 @@ async function setupAccount({ setupToken, password }, req) {
     status: "invited",
   }).select("+setupTokenHash");
 
-  if (!admin)
+  if (!admin || String(admin.schoolId) !== String(req.school._id))
     throw new AppError(
       "The setup link is invalid, expired, or already used",
       400,
@@ -73,13 +74,9 @@ async function setupAccount({ setupToken, password }, req) {
   return toSchoolAdminDTO(updated);
 }
 
-async function login({ schoolId, email, password }, req) {
-  const school = await School.findOne({ schoolId: schoolId.trim() })
-    .select("_id schoolId name registrationStatus registrationSource status proprietorId")
-    .populate({ path: "proprietorId", select: "emailVerifiedAt" });
-
-  if (!school || !schoolAllowed(school))
-    throw new AppError("School account is unavailable", 403);
+async function login({ email, password }, req) {
+  const school = req.school;
+  if (!school || !schoolAllowed(school)) throw new AppError("School account is unavailable", 403);
 
   const admin = await SchoolAdmin.findOne({
     schoolId: school._id,
@@ -98,6 +95,7 @@ async function login({ schoolId, email, password }, req) {
     sub: String(admin._id),
     role: "school_admin",
     schoolId: String(school._id),
+    tenantSlug: school.schoolSlug,
     ver: admin.tokenVersion || 0,
     tokenType: "access",
     jti: crypto.randomUUID(),
@@ -125,6 +123,9 @@ async function login({ schoolId, email, password }, req) {
       id: String(school._id),
       schoolId: school.schoolId,
       name: school.name,
+      abbreviation: school.abbreviation || null,
+      schoolSlug: school.schoolSlug,
+      portalUrl: require("../../utils/schoolIdentity.js").buildPortalUrl(school.schoolSlug),
     },
     accessToken,
     tokenType: "Bearer",
@@ -162,7 +163,7 @@ async function setProprietorPassword({ email, password }) {
   };
 }
 
-async function loginProprietor({ schoolId, email, password }, req) {
+async function loginProprietor({ email, password }, req) {
   const proprietor = await Proprietor.findOne({ email, status: "active" })
     .select("+passwordHash +tokenVersion");
 
@@ -176,9 +177,9 @@ async function loginProprietor({ schoolId, email, password }, req) {
   }
 
   const school = await School.findOne({
-    schoolId: schoolId.trim(),
+    _id: req.school && req.school._id,
     proprietorId: proprietor._id,
-  }).select("_id schoolId name registrationStatus registrationSource status proprietorId");
+  }).select("_id schoolId name schoolSlug registrationStatus registrationSource status proprietorId");
 
   if (
     !school ||
@@ -192,6 +193,7 @@ async function loginProprietor({ schoolId, email, password }, req) {
     sub: String(proprietor._id),
     role: "proprietor",
     schoolId: String(school._id),
+    tenantSlug: school.schoolSlug,
     ver: proprietor.tokenVersion || 0,
     tokenType: "access",
     jti: crypto.randomUUID(),
@@ -223,6 +225,8 @@ async function loginProprietor({ schoolId, email, password }, req) {
       id: String(school._id),
       schoolId: school.schoolId,
       name: school.name,
+      schoolSlug: school.schoolSlug,
+      portalUrl: require("../../utils/schoolIdentity.js").buildPortalUrl(school.schoolSlug),
       registrationStatus: school.registrationStatus,
     },
     accessToken,
