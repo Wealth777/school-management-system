@@ -200,6 +200,7 @@ async function listSchools(query = {}) {
     const pattern = new RegExp(escapeRegex(String(query.search).trim()), "i");
     filter.$or = [
       { name: pattern },
+      { schoolSlug: pattern },
       { email: pattern },
       { schoolId: pattern },
       { phoneNumber: pattern },
@@ -493,6 +494,46 @@ async function getActivities(query = {}) {
   };
 }
 
+async function checkSchoolSlugAvailability(requestedSlug) {
+  const schoolSlug = validateSchoolSlug(requestedSlug);
+  const existing = await School.findOne({ schoolSlug }).select("_id");
+  return { schoolSlug, available: !existing, portalUrl: buildPortalUrl(schoolSlug) };
+}
+
+async function updateSchoolSlug(schoolObjectId, requestedSlug, admin, req) {
+  const schoolSlug = validateSchoolSlug(requestedSlug);
+  const session = await mongoose.startSession();
+  let school;
+  try {
+    await session.withTransaction(async () => {
+      school = await School.findOne(schoolIdentifierQuery(schoolObjectId)).session(session);
+      if (!school) throw new AppError("School not found", 404);
+      const previousSlug = school.schoolSlug;
+      if (previousSlug === schoolSlug) return;
+      school.schoolSlug = schoolSlug;
+      school.schoolSlugHistory.push({ previousSlug: previousSlug || "unassigned", newSlug: schoolSlug, actorId: actorId(admin) });
+      await school.save({ session });
+      await writeActivity({
+        schoolId: school._id,
+        admin,
+        action: "school.slug_changed",
+        description: "School portal subdomain changed",
+        metadata: { previousSlug: previousSlug || null, newSlug: schoolSlug, portalUrl: buildPortalUrl(schoolSlug) },
+        req,
+        session,
+      });
+    });
+  } catch (error) {
+    if (error && error.code === 11000 && (error.keyPattern?.schoolSlug || error.keyValue?.schoolSlug)) {
+      throw new AppError("This school portal address is unavailable. Choose another slug.", 409);
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+  return { ...toSchoolDetailsDTO(school), portalUrl: buildPortalUrl(school.schoolSlug) };
+}
+
 async function getStatistics() {
   const start = new Date();
 
@@ -544,4 +585,6 @@ module.exports = {
   getSchoolActivities,
   getActivities,
   getStatistics,
+  checkSchoolSlugAvailability,
+  updateSchoolSlug,
 };

@@ -3,10 +3,10 @@ const assert = require("node:assert/strict");
 const { createSchoolSchema, reasonSchema, reconsiderSchema } = require("../validators/admin/adminSchool.validator.js");
 
 test("school creation requires school identity and initial administrator details", () => {
-  const missing = createSchoolSchema.validate({ name: "School", email: "school@example.com", phoneNumber: "08012345678" });
+  const missing = createSchoolSchema.validate({ name: "School", abbreviation: "SCH", email: "school@example.com", phoneNumber: "08012345678" });
   assert.ok(missing.error);
   const valid = createSchoolSchema.validate({
-    name: "School", email: "school@example.com", phoneNumber: "08012345678",
+    name: "School", abbreviation: "SCH", email: "school@example.com", phoneNumber: "08012345678",
     administrator: { fullName: "Admin User", email: "admin@example.com" },
     configuration: { categories: ["primary"] },
   });
@@ -27,6 +27,7 @@ test("reconsideration only accepts pending or approved", () => {
 test("platform owner can create a school without a school contact email", () => {
   const result = createSchoolSchema.validate({
     name: "No Email Academy",
+    abbreviation: "NEA",
     phoneNumber: "08012345678",
     proprietor: { fullName: "Owner User", email: "owner@example.com" },
   });

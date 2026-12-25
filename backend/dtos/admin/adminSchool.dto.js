@@ -1,3 +1,5 @@
+const { buildPortalUrl } = require("../../utils/schoolIdentity.js");
+
 function iso(value) {
   return value ? new Date(value).toISOString() : null;
 }
@@ -9,6 +11,8 @@ function toSchoolSummaryDTO(school) {
     schoolId: school.schoolId,
     name: school.name,
     abbreviation: school.abbreviation || null,
+    schoolSlug: school.schoolSlug || null,
+    portalUrl: school.schoolSlug ? buildPortalUrl(school.schoolSlug) : null,
     schoolType: school.schoolType || null,
     proprietorId: school.proprietorId ? String(school.proprietorId) : null,
     email: school.email || null,
@@ -34,6 +38,12 @@ function toSchoolDetailsDTO(school, administrator = null, activitySummary = null
     location: school.location || {},
     proprietor: school.proprietor || {},
     configuration: school.configuration || {},
+    schoolSlugHistory: (school.schoolSlugHistory || []).map((entry) => ({
+      previousSlug: entry.previousSlug,
+      newSlug: entry.newSlug,
+      actorId: entry.actorId ? String(entry.actorId) : null,
+      changedAt: iso(entry.changedAt),
+    })),
     review: {
       reviewedBy: school.reviewedBy ? String(school.reviewedBy) : null,
       reviewedAt: iso(school.reviewedAt),
