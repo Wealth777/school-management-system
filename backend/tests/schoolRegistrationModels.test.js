@@ -46,3 +46,12 @@ test("government registration number index permits duplicate values", () => {
     false,
   );
 });
+
+test("school portal slug has a unique partial database index", () => {
+  const indexes = School.schema.indexes();
+  assert.ok(indexes.some(([keys, options]) =>
+    keys.schoolSlug === 1 &&
+    options.unique === true &&
+    options.partialFilterExpression?.schoolSlug?.$type === "string"
+  ));
+});

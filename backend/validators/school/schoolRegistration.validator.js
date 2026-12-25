@@ -25,6 +25,7 @@ function parseObjectField(value, field, errors) {
 function validateRegistration(body = {}) {
   const errors = [];
   const name = body.name || body.schoolName;
+  const abbreviation = body.abbreviation || body.schoolAbbreviation;
   const proprietorFullName = body.proprietorFullName ||
     (body.proprietor && body.proprietor.fullName);
   const proprietorEmail = body.proprietorEmail ||
@@ -36,6 +37,9 @@ function validateRegistration(body = {}) {
 
   if (typeof name !== "string" || !name.trim() || name.trim().length > 160) {
     errors.push(issue("School name is required and must not exceed 160 characters", "name"));
+  }
+  if (typeof abbreviation !== "string" || !abbreviation.trim() || abbreviation.trim().length > 20) {
+    errors.push(issue("School abbreviation is required and must not exceed 20 characters", "abbreviation"));
   }
   if (typeof phoneNumber !== "string" || !PHONE.test(phoneNumber.trim())) {
     errors.push(issue("A valid school phone number is required", "phoneNumber"));
@@ -102,6 +106,7 @@ function validateRegistration(body = {}) {
 
   const value = {
     name: typeof name === "string" ? name.trim() : name,
+    abbreviation: typeof abbreviation === "string" ? abbreviation.trim().toUpperCase() : abbreviation,
     schoolType: typeof body.schoolType === "string" ? body.schoolType.trim() : undefined,
     email: typeof schoolEmail === "string" && schoolEmail.trim()
       ? schoolEmail.trim().toLowerCase()

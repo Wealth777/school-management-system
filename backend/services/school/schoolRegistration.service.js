@@ -10,6 +10,7 @@ const logger = require("../../logger.js");
 const { isSupportedImage } = require("../../utils/imageSignature.js");
 const { uploadSchoolLogo } = require("../storage/cloudinary.service.js");
 const { sendVerificationCode } = require("../email/email.service.js");
+const { normalizeSchoolSlug, buildPortalUrl } = require("../../utils/schoolIdentity.js");
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -68,6 +69,10 @@ async function deliverVerification(proprietor, code) {
 }
 
 async function registerSchool(input, file, req) {
+  const schoolSlug = normalizeSchoolSlug(input.abbreviation);
+  if (await School.exists({ schoolSlug })) {
+    throw new AppError("This school portal address is unavailable. Choose another abbreviation.", 409);
+  }
   let logo = null;
 
   if (file) {
@@ -113,6 +118,8 @@ async function registerSchool(input, file, req) {
           [{
             schoolId: "SCH-" + crypto.randomBytes(6).toString("hex").toUpperCase(),
             name: input.name,
+            abbreviation: input.abbreviation,
+            schoolSlug,
             schoolType: input.schoolType,
             email: input.email,
             phoneNumber: input.phoneNumber,
@@ -191,6 +198,9 @@ async function registerSchool(input, file, req) {
       }
     });
   } catch (error) {
+    if (error && error.code === 11000 && (error.keyPattern?.schoolSlug || error.keyValue?.schoolSlug)) {
+      error = new AppError("This school portal address is unavailable. Choose another abbreviation.", 409);
+    }
     if (logo) {
       try {
         const { deleteSchoolLogo } = require("../storage/cloudinary.service.js");
@@ -216,6 +226,9 @@ async function registerSchool(input, file, req) {
       id: String(school._id),
       schoolId: school.schoolId,
       name: school.name,
+      abbreviation: school.abbreviation,
+      schoolSlug: school.schoolSlug,
+      portalUrl: buildPortalUrl(school.schoolSlug),
       email: school.email || null,
       phoneNumber: school.phoneNumber,
       logoUrl: school.logoUrl || null,

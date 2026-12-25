@@ -9,6 +9,7 @@ const {
 test("school registration accepts an omitted school email and registration number", () => {
   const result = validateRegistration({
     name: "Sample Academy",
+    abbreviation: "SAMPLE",
     phoneNumber: "+2348012345678",
     proprietorFullName: "Ada Example",
     proprietorEmail: "ADA@example.com",
@@ -23,6 +24,7 @@ test("school registration accepts an omitted school email and registration numbe
 test("school registration rejects an invalid proprietor email", () => {
   const result = validateRegistration({
     name: "Sample Academy",
+    abbreviation: "SAMPLE",
     phoneNumber: "+2348012345678",
     proprietorFullName: "Ada Example",
     proprietorEmail: "invalid-email",
@@ -51,6 +53,7 @@ test("resend schema normalizes proprietor email", () => {
 test("school registration rejects unsupported academic categories", () => {
   const result = validateRegistration({
     name: "Sample Academy",
+    abbreviation: "SAMPLE",
     phoneNumber: "+2348012345678",
     proprietorFullName: "Ada Example",
     proprietorEmail: "ada@example.com",
@@ -63,6 +66,7 @@ test("school registration rejects unsupported academic categories", () => {
 test("school registration validates optional website and alternative phone", () => {
   const result = validateRegistration({
     name: "Sample Academy",
+    abbreviation: "SAMPLE",
     phoneNumber: "+2348012345678",
     alternativePhoneNumber: "invalid",
     website: "javascript:alert(1)",
