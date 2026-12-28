@@ -68,7 +68,7 @@ async function createSchool(input, admin, req) {
     );
   }
 
-  const { schoolSlug } = await generateSchoolIdentity(input.abbreviation);
+  const { schoolSlug, portalUrl } = await generateSchoolIdentity(input.abbreviation);
   const schoolId = "SCH-" + crypto.randomBytes(6).toString("hex").toUpperCase();
   const setupToken = crypto.randomBytes(32).toString("base64url");
   const setupTokenHash = crypto
@@ -91,6 +91,7 @@ async function createSchool(input, admin, req) {
               name: input.name,
               abbreviation: input.abbreviation,
               schoolSlug,
+              portalUrl,
               schoolType: input.schoolType,
               email: input.email,
               phoneNumber: input.phoneNumber,
