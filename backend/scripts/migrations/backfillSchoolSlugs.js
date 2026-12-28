@@ -1,7 +1,7 @@
 require("dotenv").config();
 const { connectDatabase, disconnectDatabase } = require("../../config/database.js");
 const School = require("../../models/School.js");
-const { normalizeSchoolSlug } = require("../../utils/schoolIdentity.js");
+const { normalizeSchoolSlug, buildPortalUrl } = require("../../utils/schoolIdentity.js");
 
 async function migrateSchoolSlugs() {
   await connectDatabase();
@@ -23,8 +23,8 @@ async function migrateSchoolSlugs() {
       );
     }
     await School.updateOne(
-      { _id: school._id, $or: [{ schoolSlug: null }, { schoolSlug: { $exists: false } }] },
-      { $set: { schoolSlug } },
+      { _id: school._id },
+      { $set: { schoolSlug, portalUrl: buildPortalUrl(schoolSlug) } },
       { runValidators: true },
     );
     updated += 1;
