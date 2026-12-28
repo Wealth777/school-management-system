@@ -20,6 +20,11 @@ const {
   resendVerificationSchema,
 } = require("../../validators/school/schoolRegistration.validator.js");
 
+router.get("/onboarding/status", resolveSchoolTenant, onboardingController.status);
+router.post("/onboarding/proprietor", resolveSchoolTenant, authLimiter, validateRequest({ body: onboardingValidator.submitSchema }), onboardingController.submit);
+router.post("/onboarding/verify-email", resolveSchoolTenant, authLimiter, validateRequest({ body: onboardingValidator.verifySchema }), onboardingController.verify);
+router.post("/onboarding/resend-verification", resolveSchoolTenant, authLimiter, validateRequest({ body: onboardingValidator.resendSchema }), onboardingController.resend);
+
 router.post(
   "/register",
   authLimiter,
