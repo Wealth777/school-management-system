@@ -34,6 +34,10 @@ const schoolAccess = asyncHandler(async (req, res, next) => {
     throw new AppError("This school's account is deactivated. Contact platform support.", 403);
   }
 
+  if (school.registrationSource === "admin_created" && (!school.proprietorOnboarding || school.proprietorOnboarding.status !== "completed")) {
+    throw new AppError("Complete proprietor onboarding before accessing this school.", 403);
+  }
+
   if (
     school.registrationSource === "self_registration" &&
     (!school.proprietorId || !school.proprietorId.emailVerifiedAt)
