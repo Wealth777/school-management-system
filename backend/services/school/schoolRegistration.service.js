@@ -117,6 +117,7 @@ async function registerSchool(input, file, req) {
             name: input.name,
             abbreviation: input.abbreviation,
             schoolSlug,
+            portalUrl,
             schoolType: input.schoolType,
             email: input.email,
             phoneNumber: input.phoneNumber,
