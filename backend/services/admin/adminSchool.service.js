@@ -113,7 +113,9 @@ async function createSchool(input, admin, req) {
         )
       )[0];
 
-      proprietorInvitation = await ProprietorOnboarding.createInvitation(school, admin, req, session);\n\n      schoolAdministrator = (
+      proprietorInvitation = await ProprietorOnboarding.createInvitation(school, admin, req, session);
+
+      schoolAdministrator = (
         await SchoolAdmin.create(
           [
             {
