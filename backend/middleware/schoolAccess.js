@@ -7,7 +7,7 @@ function isSchoolAccessAllowed(school) {
     return false;
   }
 
-  if (school.registrationSource === "self_registration") {
+  if (school.registrationSource === "admin_created" && (!school.proprietorOnboarding || school.proprietorOnboarding.status !== "completed")) return false;\n\n  if (school.registrationSource === "self_registration") {
     const proprietor = school.proprietorId;
     if (!proprietor || !proprietor.emailVerifiedAt) return false;
   }
