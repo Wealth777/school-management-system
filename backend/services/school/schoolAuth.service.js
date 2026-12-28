@@ -15,7 +15,7 @@ const schoolAllowed = (school) => {
   if (!school || school.registrationStatus === "rejected" || school.status !== "active") {
     return false;
   }
-  if (school.registrationSource === "self_registration") {
+  if (school.registrationSource === "admin_created") {\n    return Boolean(school.proprietorOnboarding && school.proprietorOnboarding.status === "completed");\n  }\n  if (school.registrationSource === "self_registration") {
     return Boolean(school.proprietorId && school.proprietorId.emailVerifiedAt);
   }
   return true;
@@ -179,7 +179,7 @@ async function loginProprietor({ email, password }, req) {
   const school = await School.findOne({
     _id: req.school && req.school._id,
     proprietorId: proprietor._id,
-  }).select("_id schoolId name schoolSlug registrationStatus registrationSource status proprietorId");
+  }).select("_id schoolId name schoolSlug registrationStatus registrationSource status proprietorId proprietorOnboarding");
 
   if (
     !school ||
