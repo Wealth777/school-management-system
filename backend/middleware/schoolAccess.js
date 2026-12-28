@@ -16,19 +16,8 @@ function isSchoolAccessAllowed(school) {
 }
 
 const schoolAccess = asyncHandler(async (req, res, next) => {
-  const schoolId =
-    req.schoolId ||
-    (req.auth && req.auth.schoolId) ||
-    (req.user && req.user.schoolId) ||
-    (req.params && req.params.schoolId);
-
-  if (!schoolId) throw new AppError("School context is required", 403);
-
-  const school = await School.findById(schoolId)
-    .select("_id schoolId registrationStatus registrationSource status proprietorId")
-    .populate({ path: "proprietorId", select: "emailVerifiedAt" });
-
-  if (!school) throw new AppError("School account was not found", 403);
+  const school = req.school;
+  if (!school) throw new AppError("Resolved school tenant context is required", 403);
 
   if (school.registrationStatus === "rejected") {
     throw new AppError(
@@ -52,7 +41,7 @@ const schoolAccess = asyncHandler(async (req, res, next) => {
     throw new AppError("Verify the proprietor email before accessing this school.", 403);
   }
 
-  req.school = school;
+  req.schoolId = String(school._id);
   return next();
 });
 

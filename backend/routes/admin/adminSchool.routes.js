@@ -9,6 +9,8 @@ const {
   reconsiderSchema,
   listSchoolsSchema,
   activitiesSchema,
+  slugParamsSchema,
+  updateSlugSchema,
 } = require("../../validators/admin/adminSchool.validator.js");
 
 router.post(
@@ -18,6 +20,8 @@ router.post(
 );
 
 router.get("/statistics", controller.statistics);
+
+router.get("/slug-availability/:slug", validateRequest({ params: slugParamsSchema }), controller.checkSlugAvailability);
 
 router.get(
   "/activities",
@@ -67,6 +71,12 @@ router.patch(
   "/:schoolId/deactivate",
   validateRequest({ params: schoolIdSchema, body: reasonSchema }),
   controller.deactivate,
+);
+
+router.patch(
+  "/:schoolId/slug",
+  validateRequest({ params: schoolIdSchema, body: updateSlugSchema }),
+  controller.updateSlug,
 );
 
 router.patch(

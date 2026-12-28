@@ -1,6 +1,7 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9][0-9\s().-]{6,23}$/;
 const CATEGORIES = ["nursery", "primary", "jss", "sss"];
+const { validateSchoolSlug } = require("../../utils/schoolIdentity.js");
 const issue = (message, field) => ({ message, path: field ? [field] : [] });
 
 function validateCreateSchool(body = {}) {
@@ -8,6 +9,7 @@ function validateCreateSchool(body = {}) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return { errors: [issue("Request body must be an object")] };
   const allowed = ["name","abbreviation","schoolType","email","phoneNumber","alternativePhoneNumber","website","logoUrl","location","proprietor","configuration","administrator"];
   Object.keys(body).forEach((key) => { if (!allowed.includes(key)) errors.push(issue("Unexpected field", key)); });
+  if (typeof body.abbreviation !== "string" || !body.abbreviation.trim() || body.abbreviation.trim().length > 20) errors.push(issue("A school abbreviation between 1 and 20 characters is required", "abbreviation"));
   if (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 160) errors.push(issue("School name is required and must not exceed 160 characters", "name"));
   if (body.email !== undefined && body.email !== null && body.email !== "" && (typeof body.email !== "string" || !EMAIL.test(body.email.trim()))) errors.push(issue("Enter a valid school email when supplied", "email"));
   if (typeof body.phoneNumber !== "string" || !PHONE.test(body.phoneNumber.trim())) errors.push(issue("A valid school phone number is required", "phoneNumber"));
@@ -28,7 +30,7 @@ function validateCreateSchool(body = {}) {
   if (configuration.categories !== undefined && (!Array.isArray(configuration.categories) || !configuration.categories.length || configuration.categories.some((c) => !CATEGORIES.includes(c)))) errors.push(issue("Categories must contain one or more supported school categories", "configuration.categories"));
   const value = {
     name: typeof body.name === "string" ? body.name.trim() : body.name,
-    abbreviation: body.abbreviation,
+    abbreviation: typeof body.abbreviation === "string" ? body.abbreviation.trim().toUpperCase() : body.abbreviation,
     schoolType: body.schoolType,
     email: typeof body.email === "string" && body.email.trim() ? body.email.trim().toLowerCase() : null,
     phoneNumber: typeof body.phoneNumber === "string" ? body.phoneNumber.trim() : body.phoneNumber,
@@ -59,6 +61,17 @@ function makeSchema(fn) {
   } };
 }
 
+function validateSlugParams(params = {}) {
+  const errors = [];
+  try { validateSchoolSlug(params.slug); } catch (error) { errors.push(issue(error.message, "slug")); }
+  return { value: { slug: params.slug }, errors };
+}
+function validateUpdateSlug(body = {}) {
+  const errors = [];
+  let schoolSlug;
+  try { schoolSlug = validateSchoolSlug(body.schoolSlug); } catch (error) { errors.push(issue(error.message, "schoolSlug")); }
+  return { value: { schoolSlug }, errors };
+}
 function validateSchoolId(params = {}) {
   return { value: params, errors: params.schoolId ? [] : [issue("School identifier is required", "schoolId")] };
 }
@@ -95,6 +108,8 @@ function validateActivityQuery(query = {}) {
 module.exports = {
   createSchoolSchema: makeSchema(validateCreateSchool),
   schoolIdSchema: makeSchema(validateSchoolId),
+  slugParamsSchema: makeSchema(validateSlugParams),
+  updateSlugSchema: makeSchema(validateUpdateSlug),
   reasonSchema: makeSchema(validateReason),
   reconsiderSchema: makeSchema(validateReconsider),
   listSchoolsSchema: makeSchema(validateListQuery),

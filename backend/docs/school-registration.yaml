@@ -4,7 +4,7 @@ paths:
       tags:
         - School Registration
       summary: Register a school and create or link its proprietor account
-      description: Accepts school details and proprietor details as multipart form data. School email and government registration number are optional. A proprietor email verification code is sent when verification is required.
+      description: Accepts school details and proprietor details as multipart form data. The abbreviation is required and generates the unique school portal slug. School email and government registration number are optional. A proprietor email verification code is sent when verification is required.
       requestBody:
         required: true
         content:
@@ -13,6 +13,7 @@ paths:
               type: object
               required:
                 - name
+                - abbreviation
                 - phoneNumber
                 - proprietorFullName
                 - proprietorEmail
@@ -20,6 +21,10 @@ paths:
                 name:
                   type: string
                   maxLength: 160
+                abbreviation:
+                  type: string
+                  maxLength: 20
+                  description: Used to generate the unique school subdomain. The backend normalizes this value into schoolSlug.
                 schoolType:
                   type: string
                 email:
@@ -54,7 +59,7 @@ paths:
                   description: Optional JPEG, PNG, or WEBP image, maximum 5MB.
       responses:
         "201":
-          description: Registration submitted. Email verification status is included in the response.
+          description: Registration submitted. The response includes schoolId, abbreviation, schoolSlug, portalUrl, registrationStatus, and proprietor email verification status.
         "422":
           description: Validation or image signature error.
         "502":

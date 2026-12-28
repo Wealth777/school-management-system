@@ -165,3 +165,13 @@ exports.deleteLogo = asyncHandler(async (req, res) =>
     await logoService.removeSchoolLogo(req.params.schoolId, req.admin, req),
   ),
 );
+
+exports.checkSlugAvailability = asyncHandler(async (req, res) =>
+  sendSuccess(res, 200, "School portal address availability checked",
+    await service.checkSchoolSlugAvailability(req.params.slug)),
+);
+
+exports.updateSlug = asyncHandler(async (req, res) =>
+  sendSuccess(res, 200, "School portal address updated successfully",
+    await service.updateSchoolSlug(req.params.schoolId, req.body.schoolSlug, req.admin, req)),
+);

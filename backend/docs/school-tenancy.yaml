@@ -1,0 +1,99 @@
+paths:
+  /school/auth/login:
+    post:
+      tags:
+        - School Authentication
+      summary: Sign in to the school resolved from the request hostname
+      description: Requires the school's subdomain. The request body contains email and password only. Do not send schoolId or schoolSlug as a tenant selector.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: School administrator authenticated within the resolved tenant
+        "401":
+          description: Invalid credentials
+        "403":
+          description: School unavailable or tenant access denied
+  /school/auth/proprietor-login:
+    post:
+      tags:
+        - School Authentication
+      summary: Sign in as proprietor on the school's subdomain
+      description: The proprietor must be associated with the school identified by the request hostname.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Proprietor authenticated for the resolved school
+        "403":
+          description: Proprietor is not associated with this school
+  /admin/schools/slug-availability/{slug}:
+    get:
+      tags:
+        - Platform Owner
+      security:
+        - BearerAuth: []
+      summary: Check school portal slug availability
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Slug availability result
+        "409":
+          description: Reserved portal slug
+  /admin/schools/{schoolId}/slug:
+    patch:
+      tags:
+        - Platform Owner
+      security:
+        - BearerAuth: []
+      summary: Update a school's portal slug
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolSlug]
+              properties:
+                schoolSlug:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+      responses:
+        "200":
+          description: Portal slug updated and audit history recorded
+        "409":
+          description: Slug is already assigned or reserved

@@ -12,9 +12,11 @@ test("school setup requires a long password and one-time token", () => {
   assert.equal(setupSchema.validate({ setupToken: "a".repeat(40), password: "a-secure-password-123" }).error, undefined);
 });
 
-test("school administrator login requires school ID, valid email, and password", () => {
+test("school administrator login uses email and password without a client tenant selector", () => {
   assert.ok(loginSchema.validate({ email: "bad", password: "x" }).error);
-  assert.equal(loginSchema.validate({ schoolId: "SCH-123", email: "admin@example.com", password: "password" }).error, undefined);
+  const result = loginSchema.validate({ email: "admin@example.com", password: "password" });
+  assert.equal(result.error, undefined);
+  assert.equal(Object.hasOwn(result.value, "schoolId"), false);
 });
 
 test("proprietor password setup requires a verified-account email and strong password", () => {
@@ -28,15 +30,11 @@ test("proprietor password setup requires a verified-account email and strong pas
   });
   assert.equal(result.error, undefined);
   assert.equal(result.value.email, "owner@example.com");
+  assert.equal(Object.hasOwn(result.value, "schoolId"), false);
 });
 
-test("proprietor login requires a school selection and normalized email", () => {
-  assert.ok(proprietorLoginSchema.validate({
-    email: "owner@example.com",
-    password: "a-secure-password-123",
-  }).error);
+test("proprietor login uses the resolved tenant and normalized email", () => {
   const result = proprietorLoginSchema.validate({
-    schoolId: "SCH-123",
     email: "OWNER@example.com",
     password: "a-secure-password-123",
   });

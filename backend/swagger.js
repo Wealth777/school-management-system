@@ -106,6 +106,8 @@ module.exports = swaggerJsdoc({
           type: "object",
           properties: {
             id: { type: "string" }, schoolId: { type: "string" }, name: { type: "string" },
+            abbreviation: { type: "string", nullable: true }, schoolSlug: { type: "string", nullable: true },
+            portalUrl: { type: "string", format: "uri", nullable: true },
             email: { type: "string", format: "email", nullable: true }, proprietorId: { type: "string", nullable: true }, phoneNumber: { type: "string" },
             status: { type: "string", enum: ["active", "suspended", "deactivated"] },
             registrationStatus: { type: "string", enum: ["pending", "approved", "rejected"] },
@@ -119,6 +121,10 @@ module.exports = swaggerJsdoc({
             { $ref: "#/components/schemas/SchoolSummary" },
             { type: "object", properties: {
               location: { type: "object" }, proprietor: { type: "object" },
+              schoolSlugHistory: { type: "array", items: { type: "object", properties: {
+                previousSlug: { type: "string" }, newSlug: { type: "string" },
+                actorId: { type: "string" }, changedAt: { type: "string", format: "date-time" },
+              } } },
               configuration: { type: "object" }, review: { type: "object" },
               operations: { type: "object" }, administrator: { type: "object", nullable: true },
               activitySummary: { type: "object", nullable: true },

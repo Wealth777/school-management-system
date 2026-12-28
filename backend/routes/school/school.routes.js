@@ -5,6 +5,7 @@ const validateRequest = require("../../middleware/validateRequest.js");
 const { authLimiter } = require("../../config/rateLimiter.js");
 const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
 const authenticateSchool = require("../../middleware/authenticateSchool.js");
+const resolveSchoolTenant = require("../../middleware/resolveSchoolTenant.js");
 const {
   setupSchema,
   loginSchema,
@@ -41,6 +42,7 @@ router.post(
 
 router.post(
   "/auth/proprietor-logout",
+  resolveSchoolTenant,
   authenticateSchool,
   authController.proprietorLogout,
 );
@@ -54,6 +56,7 @@ router.post(
 
 router.post(
   "/auth/proprietor-login",
+  resolveSchoolTenant,
   authLimiter,
   validateRequest({ body: proprietorLoginSchema }),
   authController.proprietorLogin,
@@ -61,6 +64,7 @@ router.post(
 
 router.post(
   "/auth/setup",
+  resolveSchoolTenant,
   authLimiter,
   validateRequest({ body: setupSchema }),
   authController.setup,
@@ -68,6 +72,7 @@ router.post(
 
 router.post(
   "/auth/login",
+  resolveSchoolTenant,
   authLimiter,
   validateRequest({ body: loginSchema }),
   authController.login,

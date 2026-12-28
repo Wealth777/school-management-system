@@ -35,10 +35,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name, email, phoneNumber]
+              required: [name, abbreviation, phoneNumber]
               properties:
                 name: { type: string, maxLength: 160 }
-                abbreviation: { type: string }
+                abbreviation: { type: string, maxLength: 20, description: Used to generate the unique school subdomain }
                 schoolType: { type: string }
                 email: { type: string, format: email }
                 phoneNumber: { type: string }
