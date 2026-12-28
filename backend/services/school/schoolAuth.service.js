@@ -16,7 +16,7 @@ const schoolAllowed = (school) => {
     return false;
   }
   if (school.registrationSource === "admin_created") {
-    return Boolean(school.proprietorOnboarding && school.proprietorOnboarding.status === "completed");
+    return !school.proprietorOnboarding || !["pending", "awaiting_verification", "blocked"].includes(school.proprietorOnboarding.status);
   }
   if (school.registrationSource === "self_registration") {
     return Boolean(school.proprietorId && school.proprietorId.emailVerifiedAt);
@@ -188,7 +188,7 @@ async function loginProprietor({ email, password }, req) {
     !school ||
     school.status !== "active" ||
     school.registrationStatus === "rejected" ||
-    (school.registrationSource === "admin_created" && (!school.proprietorOnboarding || school.proprietorOnboarding.status !== "completed"))
+    (school.registrationSource === "admin_created" && school.proprietorOnboarding && ["pending", "awaiting_verification", "blocked"].includes(school.proprietorOnboarding.status))
   ) {
     throw new AppError("School account is unavailable", 403);
   }
