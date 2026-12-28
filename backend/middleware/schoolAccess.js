@@ -7,6 +7,8 @@ function isSchoolAccessAllowed(school) {
     return false;
   }
 
+  if (school.registrationSource === "admin_created" && school.proprietorOnboarding && ["pending", "awaiting_verification", "blocked"].includes(school.proprietorOnboarding.status)) return false;
+
   if (school.registrationSource === "self_registration") {
     const proprietor = school.proprietorId;
     if (!proprietor || !proprietor.emailVerifiedAt) return false;
@@ -32,6 +34,10 @@ const schoolAccess = asyncHandler(async (req, res, next) => {
 
   if (school.status === "deactivated") {
     throw new AppError("This school's account is deactivated. Contact platform support.", 403);
+  }
+
+  if (school.registrationSource === "admin_created" && (!school.proprietorOnboarding || school.proprietorOnboarding.status !== "completed")) {
+    throw new AppError("Complete proprietor onboarding before accessing this school.", 403);
   }
 
   if (

@@ -20,6 +20,7 @@ function toSchoolSummaryDTO(school) {
     status: school.status,
     registrationStatus: school.registrationStatus,
     registrationSource: school.registrationSource,
+    proprietorOnboarding: school.proprietorOnboarding ? { status: school.proprietorOnboarding.status, invitedEmail: school.proprietorOnboarding.invitedEmail || null, startedAt: iso(school.proprietorOnboarding.startedAt), completedAt: iso(school.proprietorOnboarding.completedAt), blockedAt: iso(school.proprietorOnboarding.blockedAt), blockedReason: school.proprietorOnboarding.blockedReason || null } : { status: "not_required" },
     categories: school.configuration && school.configuration.categories || [],
     country: school.location && school.location.country || null,
     state: school.location && school.location.state || null,

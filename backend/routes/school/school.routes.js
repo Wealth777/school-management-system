@@ -1,6 +1,8 @@
 const router = require("express").Router();
 const authController = require("../../controllers/school/schoolAuth.controller.js");
 const registrationController = require("../../controllers/school/schoolRegistration.controller.js");
+const onboardingController = require("../../controllers/school/proprietorOnboarding.controller.js");
+const onboardingValidator = require("../../validators/school/proprietorOnboarding.validator.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const { authLimiter } = require("../../config/rateLimiter.js");
 const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
@@ -17,6 +19,11 @@ const {
   verificationSchema,
   resendVerificationSchema,
 } = require("../../validators/school/schoolRegistration.validator.js");
+
+router.get("/onboarding/status", resolveSchoolTenant, onboardingController.status);
+router.post("/onboarding/proprietor", resolveSchoolTenant, authLimiter, validateRequest({ body: onboardingValidator.submitSchema }), onboardingController.submit);
+router.post("/onboarding/verify-email", resolveSchoolTenant, authLimiter, validateRequest({ body: onboardingValidator.verifySchema }), onboardingController.verify);
+router.post("/onboarding/resend-verification", resolveSchoolTenant, authLimiter, validateRequest({ body: onboardingValidator.resendSchema }), onboardingController.resend);
 
 router.post(
   "/register",

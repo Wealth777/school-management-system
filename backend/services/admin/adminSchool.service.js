@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const School = require("../../models/School.js");
 const SchoolAdmin = require("../../models/SchoolAdmin.js");
 const SchoolActivity = require("../../models/SchoolActivity.js");
+const ProprietorOnboarding = require("../school/proprietorOnboarding.service.js");
 const AppError = require("../../utils/AppError.js");
 const { generateSchoolIdentity } = require("../shared/schoolIdentity/schoolIdentity.service.js");
 const {
@@ -79,7 +80,7 @@ async function createSchool(input, admin, req) {
   const setupTokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   const session = await mongoose.startSession();
 
-  let school, schoolAdministrator;
+  let school, schoolAdministrator, proprietorInvitation;
 
   try {
     await session.withTransaction(async () => {
@@ -100,6 +101,7 @@ async function createSchool(input, admin, req) {
               logoUrl: input.logoUrl,
               location: input.location,
               proprietor: input.proprietor,
+              proprietorOnboarding: { status: proprietor.email ? "pending" : "not_required", invitedEmail: proprietor.email ? String(proprietor.email).trim().toLowerCase() : null },
               configuration: input.configuration,
               registrationSource: "admin_created",
               registrationStatus: "pending",
@@ -110,6 +112,8 @@ async function createSchool(input, admin, req) {
           { session },
         )
       )[0];
+
+      if (proprietor.email) proprietorInvitation = await ProprietorOnboarding.createInvitation(school, admin, req, session);
 
       schoolAdministrator = (
         await SchoolAdmin.create(
@@ -163,8 +167,10 @@ async function createSchool(input, admin, req) {
   } finally {
     await session.endSession();
   }
+  const invitationDeliveryStatus = proprietorInvitation ? await ProprietorOnboarding.deliverInvitation(school, proprietorInvitation) : "not_configured";
   return {
     school: toSchoolDetailsDTO(school, schoolAdministrator),
+    proprietorOnboarding: { status: proprietorInvitation ? "pending" : "not_required", invitationDeliveryStatus, expiresAt: proprietorInvitation ? proprietorInvitation.expiresAt.toISOString() : null },
     administratorSetup: {
       status: "invited",
       method: "manual_secure_link",
@@ -184,6 +190,9 @@ async function listSchools(query = {}) {
 
   if (query.registrationSource)
     filter.registrationSource = query.registrationSource;
+
+  if (query.proprietorOnboardingStatus)
+    filter["proprietorOnboarding.status"] = query.proprietorOnboardingStatus;
 
   if (query.category) filter["configuration.categories"] = query.category;
 
@@ -596,4 +605,8 @@ module.exports = {
   getStatistics,
   checkSchoolSlugAvailability,
   updateSchoolSlug,
+  getProprietorOnboardingStatus: ProprietorOnboarding.adminStatus,
+  regenerateProprietorInvitation: ProprietorOnboarding.regenerateInvitation,
+  invalidateProprietorInvitation: ProprietorOnboarding.invalidateInvitation,
+  setProprietorOnboardingBlocked: ProprietorOnboarding.setBlocked,
 };

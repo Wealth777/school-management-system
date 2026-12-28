@@ -69,6 +69,12 @@ const schoolSchema = new mongoose.Schema(
     logoPublicId: { type: String, trim: true, maxlength: 255, default: null },
     location: { type: locationSchema, default: () => ({}) },
     proprietorId: { type: mongoose.Schema.Types.ObjectId, ref: "Proprietor", default: null, index: true },
+    proprietorOnboarding: {
+      status: { type: String, enum: ["not_required", "pending", "awaiting_verification", "completed", "blocked"], default: "not_required", index: true },
+      invitedEmail: { type: String, lowercase: true, trim: true, maxlength: 254, default: null },
+      startedAt: { type: Date, default: null }, completedAt: { type: Date, default: null },
+      blockedAt: { type: Date, default: null }, blockedReason: { type: String, trim: true, maxlength: 1000, default: null },
+    },
     proprietor: { type: contactSchema, default: () => ({}) },
     configuration: {
       categories: [{ type: String, enum: ["nursery", "primary", "jss", "sss"] }],

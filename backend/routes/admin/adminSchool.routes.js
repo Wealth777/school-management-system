@@ -1,5 +1,7 @@
 const router = require("express").Router();
 const controller = require("../../controllers/admin/adminSchool.controller.js");
+const onboardingController = require("../../controllers/admin/proprietorOnboarding.controller.js");
+const { reasonSchema: onboardingReasonSchema } = require("../../validators/school/proprietorOnboarding.validator.js");
 const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const {
@@ -30,6 +32,12 @@ router.get(
 );
 
 router.get("/", validateRequest({ query: listSchoolsSchema }), controller.list);
+
+router.get("/:schoolId/proprietor-onboarding", validateRequest({ params: schoolIdSchema }), onboardingController.status);
+router.post("/:schoolId/proprietor-onboarding/invitation/regenerate", validateRequest({ params: schoolIdSchema }), onboardingController.regenerate);
+router.delete("/:schoolId/proprietor-onboarding/invitation", validateRequest({ params: schoolIdSchema }), onboardingController.invalidate);
+router.patch("/:schoolId/proprietor-onboarding/block", validateRequest({ params: schoolIdSchema, body: onboardingReasonSchema }), onboardingController.block);
+router.patch("/:schoolId/proprietor-onboarding/unblock", validateRequest({ params: schoolIdSchema }), onboardingController.unblock);
 
 router.get(
   "/:schoolId/activities",

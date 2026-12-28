@@ -15,6 +15,9 @@ const schoolAllowed = (school) => {
   if (!school || school.registrationStatus === "rejected" || school.status !== "active") {
     return false;
   }
+  if (school.registrationSource === "admin_created") {
+    return !school.proprietorOnboarding || !["pending", "awaiting_verification", "blocked"].includes(school.proprietorOnboarding.status);
+  }
   if (school.registrationSource === "self_registration") {
     return Boolean(school.proprietorId && school.proprietorId.emailVerifiedAt);
   }
@@ -23,6 +26,9 @@ const schoolAllowed = (school) => {
 
 async function setupAccount({ setupToken, password }, req) {
   if (!req.school) throw new AppError("School tenant context is required", 403);
+  if (req.school.registrationSource === "admin_created" && req.school.proprietorOnboarding && ["pending", "awaiting_verification", "blocked"].includes(req.school.proprietorOnboarding.status)) {
+    throw new AppError("Complete proprietor onboarding before activating school administrator access", 403);
+  }
   const tokenHash = hashSetupToken(setupToken);
 
   const admin = await SchoolAdmin.findOne({
@@ -179,12 +185,13 @@ async function loginProprietor({ email, password }, req) {
   const school = await School.findOne({
     _id: req.school && req.school._id,
     proprietorId: proprietor._id,
-  }).select("_id schoolId name schoolSlug registrationStatus registrationSource status proprietorId");
+  }).select("_id schoolId name schoolSlug registrationStatus registrationSource status proprietorId proprietorOnboarding");
 
   if (
     !school ||
     school.status !== "active" ||
-    school.registrationStatus === "rejected"
+    school.registrationStatus === "rejected" ||
+    (school.registrationSource === "admin_created" && school.proprietorOnboarding && ["pending", "awaiting_verification", "blocked"].includes(school.proprietorOnboarding.status))
   ) {
     throw new AppError("School account is unavailable", 403);
   }
