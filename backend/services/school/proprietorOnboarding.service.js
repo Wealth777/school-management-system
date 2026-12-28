@@ -217,7 +217,7 @@ async function resendVerification(school, input) {
   if (email !== school.proprietorOnboarding.invitedEmail) throw new AppError("The email does not match the invited proprietor", 403);
   const existing = await ProprietorOnboardingOtp.findOne({ schoolId: school._id, email });
   if (existing && Date.now() - existing.lastSentAt.getTime() < RESEND_COOLDOWN_MS) throw new AppError("Please wait before requesting another verification code", 429);
-  const proprietor = await Proprietor.findById(school.proprietorId);
+  const proprietor = await Proprietor.findById(school.proprietorId._id || school.proprietorId);
   if (!proprietor || proprietor.emailVerifiedAt) throw new AppError("Proprietor verification is no longer required", 409);
   const verification = await issueOtp(school, proprietor);
   const deliveryStatus = await deliverOtp(school, proprietor, verification.code);
