@@ -224,13 +224,13 @@ async function resendVerification(school, input) {
   return { message: "Verification request processed", deliveryStatus, expiresAt: verification.expiresAt.toISOString() };
 }
 
-function getStatus(school) {
+function getStatus(school, includePrivateDetails = false) {
   if (!school) throw new AppError("School tenant context is required", 404);
   const onboarding = school.proprietorOnboarding || {};
   return {
     schoolId: String(school._id), schoolSlug: school.schoolSlug, portalUrl: school.portalUrl,
     registrationSource: school.registrationSource, status: onboarding.status || "not_required",
-    invitedEmail: onboarding.invitedEmail || school.proprietor && school.proprietor.email || null,
+    ...(includePrivateDetails ? { invitedEmail: onboarding.invitedEmail || school.proprietor && school.proprietor.email || null } : {}),
     startedAt: onboarding.startedAt || null, completedAt: onboarding.completedAt || null,
   };
 }
