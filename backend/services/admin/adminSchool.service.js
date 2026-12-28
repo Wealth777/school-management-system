@@ -191,6 +191,9 @@ async function listSchools(query = {}) {
   if (query.registrationSource)
     filter.registrationSource = query.registrationSource;
 
+  if (query.proprietorOnboardingStatus)
+    filter["proprietorOnboarding.status"] = query.proprietorOnboardingStatus;
+
   if (query.category) filter["configuration.categories"] = query.category;
 
   if (query.country)
