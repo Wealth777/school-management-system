@@ -1,6 +1,8 @@
 const router = require("express").Router();
 const authController = require("../../controllers/school/schoolAuth.controller.js");
 const registrationController = require("../../controllers/school/schoolRegistration.controller.js");
+const onboardingController = require("../../controllers/school/proprietorOnboarding.controller.js");
+const onboardingValidator = require("../../validators/school/proprietorOnboarding.validator.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const { authLimiter } = require("../../config/rateLimiter.js");
 const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
