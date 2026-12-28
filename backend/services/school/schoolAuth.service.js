@@ -26,6 +26,9 @@ const schoolAllowed = (school) => {
 
 async function setupAccount({ setupToken, password }, req) {
   if (!req.school) throw new AppError("School tenant context is required", 403);
+  if (req.school.registrationSource === "admin_created" && req.school.proprietorOnboarding && ["pending", "awaiting_verification", "blocked"].includes(req.school.proprietorOnboarding.status)) {
+    throw new AppError("Complete proprietor onboarding before activating school administrator access", 403);
+  }
   const tokenHash = hashSetupToken(setupToken);
 
   const admin = await SchoolAdmin.findOne({
