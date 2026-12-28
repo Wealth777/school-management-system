@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const School = require("../../models/School.js");
 const SchoolAdmin = require("../../models/SchoolAdmin.js");
 const SchoolActivity = require("../../models/SchoolActivity.js");
+const ProprietorOnboarding = require("../school/proprietorOnboarding.service.js");
 const AppError = require("../../utils/AppError.js");
 const { generateSchoolIdentity } = require("../shared/schoolIdentity/schoolIdentity.service.js");
 const {
@@ -79,7 +80,7 @@ async function createSchool(input, admin, req) {
   const setupTokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   const session = await mongoose.startSession();
 
-  let school, schoolAdministrator;
+  let school, schoolAdministrator, proprietorInvitation;
 
   try {
     await session.withTransaction(async () => {
@@ -100,6 +101,7 @@ async function createSchool(input, admin, req) {
               logoUrl: input.logoUrl,
               location: input.location,
               proprietor: input.proprietor,
+              proprietorOnboarding: { status: "pending", invitedEmail: String(input.proprietor.email).trim().toLowerCase() },
               configuration: input.configuration,
               registrationSource: "admin_created",
               registrationStatus: "pending",
