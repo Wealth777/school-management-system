@@ -165,8 +165,10 @@ async function createSchool(input, admin, req) {
   } finally {
     await session.endSession();
   }
+  const invitationDeliveryStatus = await ProprietorOnboarding.deliverInvitation(school, proprietorInvitation);
   return {
     school: toSchoolDetailsDTO(school, schoolAdministrator),
+    proprietorOnboarding: { status: "pending", invitationDeliveryStatus, expiresAt: proprietorInvitation.expiresAt.toISOString() },
     administratorSetup: {
       status: "invited",
       method: "manual_secure_link",
@@ -598,4 +600,8 @@ module.exports = {
   getStatistics,
   checkSchoolSlugAvailability,
   updateSchoolSlug,
+  getProprietorOnboardingStatus: ProprietorOnboarding.adminStatus,
+  regenerateProprietorInvitation: ProprietorOnboarding.regenerateInvitation,
+  invalidateProprietorInvitation: ProprietorOnboarding.invalidateInvitation,
+  setProprietorOnboardingBlocked: ProprietorOnboarding.setBlocked,
 };
