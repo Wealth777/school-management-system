@@ -42,4 +42,15 @@ async function sendVerificationCode({ email, fullName, code }) {
   });
 }
 
-module.exports = { sendVerificationCode };
+
+async function sendProprietorInvitation({ email, schoolName, setupUrl, expiresAt }) {
+  const text = "You have been invited to complete proprietor setup for " + schoolName + ".\\n\\n" +
+    "Open this secure one-time link: " + setupUrl + "\\n" +
+    "The invitation expires at " + new Date(expiresAt).toISOString() + ".\\n\\n" +
+    "If you were not expecting this invitation, contact the platform administrator.";
+  return getTransporter().sendMail({
+    from: env.EMAIL_FROM, to: email,
+    subject: "Complete proprietor setup for " + schoolName, text,
+  });
+}
+module.exports = { sendVerificationCode, sendProprietorInvitation };
