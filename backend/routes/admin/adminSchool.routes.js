@@ -33,6 +33,12 @@ router.get(
 
 router.get("/", validateRequest({ query: listSchoolsSchema }), controller.list);
 
+router.get("/:schoolId/proprietor-onboarding", validateRequest({ params: schoolIdSchema }), onboardingController.status);
+router.post("/:schoolId/proprietor-onboarding/invitation/regenerate", validateRequest({ params: schoolIdSchema }), onboardingController.regenerate);
+router.delete("/:schoolId/proprietor-onboarding/invitation", validateRequest({ params: schoolIdSchema }), onboardingController.invalidate);
+router.patch("/:schoolId/proprietor-onboarding/block", validateRequest({ params: schoolIdSchema, body: onboardingReasonSchema }), onboardingController.block);
+router.patch("/:schoolId/proprietor-onboarding/unblock", validateRequest({ params: schoolIdSchema }), onboardingController.unblock);
+
 router.get(
   "/:schoolId/activities",
   validateRequest({ params: schoolIdSchema, query: activitiesSchema }),
