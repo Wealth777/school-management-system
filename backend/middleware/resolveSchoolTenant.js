@@ -36,7 +36,7 @@ const resolveSchoolTenant = asyncHandler(async (req, res, next) => {
   validateSchoolSlug(slug);
 
   const school = await School.findOne({ schoolSlug: slug })
-    .select("_id schoolId name abbreviation schoolSlug registrationStatus registrationSource status proprietorId")
+    .select("_id schoolId name abbreviation schoolSlug registrationStatus registrationSource status proprietorId proprietorOnboarding")
     .populate({ path: "proprietorId", select: "emailVerifiedAt" });
 
   if (!school) throw new AppError("School portal was not found", 404);
