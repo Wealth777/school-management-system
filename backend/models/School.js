@@ -58,6 +58,7 @@ const schoolSchema = new mongoose.Schema(
       match: /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/,
       default: null,
     },
+    portalUrl: { type: String, trim: true, maxlength: 2048, default: null },
     schoolSlugHistory: { type: [schoolSlugHistorySchema], default: [] },
     schoolType: { type: String, trim: true, maxlength: 80 },
     email: { type: String, lowercase: true, trim: true, maxlength: 254, default: null },
