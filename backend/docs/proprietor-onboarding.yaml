@@ -1,0 +1,124 @@
+openapi: 3.0.3
+paths:
+  /school/onboarding/status:
+    get:
+      tags: [School Registration]
+      summary: Get proprietor onboarding state for the current school subdomain
+      responses:
+        '200': { description: Onboarding status, school identity, and invited email }
+        '403': { description: School is suspended, deactivated, rejected, or unavailable }
+  /school/onboarding/proprietor:
+    post:
+      tags: [School Registration]
+      summary: Submit proprietor details using a one-time invitation
+      description: Invitation tokens are delivered to the proprietor email. Only the token hash is stored. The existing proprietor self-registration process remains separate.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, fullName, email]
+              properties:
+                token: { type: string, description: One-time invitation secret }
+                fullName: { type: string, maxLength: 160 }
+                email: { type: string, format: email, description: Must match the invited email }
+                phoneNumber: { type: string }
+      responses:
+        '200': { description: Details accepted. OTP sent or delivery is pending. No OTP or token is returned. }
+        '403': { description: Invalid, expired, used, or blocked invitation }
+        '422': { description: Invalid proprietor details }
+        '429': { description: Rate limit exceeded }
+  /school/onboarding/verify-email:
+    post:
+      tags: [School Registration]
+      summary: Verify proprietor email and complete onboarding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email: { type: string, format: email }
+                otp: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200': { description: Email verified and onboarding completed }
+        '400': { description: Invalid, expired, consumed, or attempt-limited OTP }
+        '403': { description: Onboarding is blocked }
+        '429': { description: Rate limit exceeded }
+  /school/onboarding/resend-verification:
+    post:
+      tags: [School Registration]
+      summary: Resend proprietor email verification OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200': { description: Delivery status and OTP expiry, never the OTP itself }
+        '403': { description: Email does not match the school proprietor }
+        '409': { description: Onboarding is not awaiting verification }
+        '429': { description: Resend cooldown or rate limit }
+  /admin/schools/{schoolId}/proprietor-onboarding:
+    get:
+      tags: [Platform Owner]
+      summary: View proprietor onboarding status
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Onboarding state and timestamps }
+        '404': { description: School not found }
+  /admin/schools/{schoolId}/proprietor-onboarding/invitation/regenerate:
+    post:
+      tags: [Platform Owner]
+      summary: Invalidate prior unused invitations and email a replacement
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Delivery status and expiry. Invitation secret is never returned. }
+        '409': { description: Onboarding is blocked or completed }
+  /admin/schools/{schoolId}/proprietor-onboarding/invitation:
+    delete:
+      tags: [Platform Owner]
+      summary: Invalidate unused proprietor invitations
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Invitations invalidated }
+  /admin/schools/{schoolId}/proprietor-onboarding/block:
+    patch:
+      tags: [Platform Owner]
+      summary: Block proprietor onboarding
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: Onboarding blocked and outstanding invitations invalidated }
+  /admin/schools/{schoolId}/proprietor-onboarding/unblock:
+    patch:
+      tags: [Platform Owner]
+      summary: Unblock proprietor onboarding
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { in: path, name: schoolId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Onboarding returned to pending }
