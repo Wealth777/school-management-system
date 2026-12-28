@@ -101,7 +101,7 @@ async function createSchool(input, admin, req) {
               logoUrl: input.logoUrl,
               location: input.location,
               proprietor: input.proprietor,
-              proprietorOnboarding: { status: "pending", invitedEmail: String(input.proprietor.email).trim().toLowerCase() },
+              proprietorOnboarding: { status: proprietor.email ? "pending" : "not_required", invitedEmail: proprietor.email ? String(proprietor.email).trim().toLowerCase() : null },
               configuration: input.configuration,
               registrationSource: "admin_created",
               registrationStatus: "pending",
@@ -113,7 +113,7 @@ async function createSchool(input, admin, req) {
         )
       )[0];
 
-      proprietorInvitation = await ProprietorOnboarding.createInvitation(school, admin, req, session);
+      if (proprietor.email) proprietorInvitation = await ProprietorOnboarding.createInvitation(school, admin, req, session);
 
       schoolAdministrator = (
         await SchoolAdmin.create(
@@ -167,10 +167,10 @@ async function createSchool(input, admin, req) {
   } finally {
     await session.endSession();
   }
-  const invitationDeliveryStatus = await ProprietorOnboarding.deliverInvitation(school, proprietorInvitation);
+  const invitationDeliveryStatus = proprietorInvitation ? await ProprietorOnboarding.deliverInvitation(school, proprietorInvitation) : "not_configured";
   return {
     school: toSchoolDetailsDTO(school, schoolAdministrator),
-    proprietorOnboarding: { status: "pending", invitationDeliveryStatus, expiresAt: proprietorInvitation.expiresAt.toISOString() },
+    proprietorOnboarding: { status: proprietorInvitation ? "pending" : "not_required", invitationDeliveryStatus, expiresAt: proprietorInvitation ? proprietorInvitation.expiresAt.toISOString() : null },
     administratorSetup: {
       status: "invited",
       method: "manual_secure_link",
