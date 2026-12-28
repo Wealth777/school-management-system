@@ -98,6 +98,7 @@ async function deliverOtp(school, proprietor, code) {
 async function submitDetails(school, input, req) {
   if (!school || school.registrationSource !== "admin_created") throw new AppError("This school does not use proprietor invitation onboarding", 404);
   if (school.proprietorOnboarding && school.proprietorOnboarding.status === "blocked") throw new AppError("Proprietor onboarding is blocked", 403);
+  if (school.proprietorOnboarding && school.proprietorOnboarding.status === "completed") throw new AppError("Proprietor onboarding has already been completed", 409);
   const email = String(input.email || "").trim().toLowerCase();
   const now = new Date();
   const invitation = await ProprietorInvitation.findOne({
