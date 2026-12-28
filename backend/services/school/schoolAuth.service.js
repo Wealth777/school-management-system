@@ -15,7 +15,10 @@ const schoolAllowed = (school) => {
   if (!school || school.registrationStatus === "rejected" || school.status !== "active") {
     return false;
   }
-  if (school.registrationSource === "admin_created") {\n    return Boolean(school.proprietorOnboarding && school.proprietorOnboarding.status === "completed");\n  }\n  if (school.registrationSource === "self_registration") {
+  if (school.registrationSource === "admin_created") {
+    return Boolean(school.proprietorOnboarding && school.proprietorOnboarding.status === "completed");
+  }
+  if (school.registrationSource === "self_registration") {
     return Boolean(school.proprietorId && school.proprietorId.emailVerifiedAt);
   }
   return true;
