@@ -112,6 +112,7 @@ module.exports = swaggerJsdoc({
             status: { type: "string", enum: ["active", "suspended", "deactivated"] },
             registrationStatus: { type: "string", enum: ["pending", "approved", "rejected"] },
             registrationSource: { type: "string", enum: ["self_registration", "admin_created"] },
+            proprietorOnboarding: { type: "object", properties: { status: { type: "string", enum: ["not_required", "pending", "awaiting_verification", "completed", "blocked"] }, invitedEmail: { type: "string", format: "email", nullable: true }, startedAt: { type: "string", format: "date-time", nullable: true }, completedAt: { type: "string", format: "date-time", nullable: true } } },
             categories: { type: "array", items: { type: "string" } },
             createdAt: { type: "string", format: "date-time" },
           },
