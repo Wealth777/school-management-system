@@ -210,11 +210,11 @@ async function verifyEmail(school, input, req) {
 
 async function resendVerification(school, input) {
   if (!school || school.registrationSource !== "admin_created") throw new AppError("This school does not use proprietor invitation onboarding", 404);
-  if (!school.proprietorId || !school.proprietor || school.proprietorOnboarding.status !== "awaiting_verification") {
+  if (!school.proprietorId || !school.proprietorOnboarding || school.proprietorOnboarding.status !== "awaiting_verification") {
     throw new AppError("Proprietor onboarding is not awaiting verification", 409);
   }
   const email = String(input.email || "").trim().toLowerCase();
-  if (email !== school.proprietor.email) throw new AppError("The email does not match the invited proprietor", 403);
+  if (email !== school.proprietorOnboarding.invitedEmail) throw new AppError("The email does not match the invited proprietor", 403);
   const existing = await ProprietorOnboardingOtp.findOne({ schoolId: school._id, email });
   if (existing && Date.now() - existing.lastSentAt.getTime() < RESEND_COOLDOWN_MS) throw new AppError("Please wait before requesting another verification code", 429);
   const proprietor = await Proprietor.findById(school.proprietorId);
