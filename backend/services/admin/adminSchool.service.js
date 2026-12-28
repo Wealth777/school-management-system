@@ -4,6 +4,7 @@ const School = require("../../models/School.js");
 const SchoolAdmin = require("../../models/SchoolAdmin.js");
 const SchoolActivity = require("../../models/SchoolActivity.js");
 const AppError = require("../../utils/AppError.js");
+const { generateSchoolIdentity } = require("../shared/schoolIdentity/schoolIdentity.service.js");
 const {
   toSchoolSummaryDTO,
   toSchoolDetailsDTO,
@@ -67,6 +68,7 @@ async function createSchool(input, admin, req) {
     );
   }
 
+  const { schoolSlug } = await generateSchoolIdentity(input.abbreviation);
   const schoolId = "SCH-" + crypto.randomBytes(6).toString("hex").toUpperCase();
   const setupToken = crypto.randomBytes(32).toString("base64url");
   const setupTokenHash = crypto
@@ -88,6 +90,7 @@ async function createSchool(input, admin, req) {
               schoolId,
               name: input.name,
               abbreviation: input.abbreviation,
+              schoolSlug,
               schoolType: input.schoolType,
               email: input.email,
               phoneNumber: input.phoneNumber,
@@ -151,6 +154,11 @@ async function createSchool(input, admin, req) {
         session,
       });
     });
+  } catch (error) {
+    if (error && error.code === 11000 && (error.keyPattern?.schoolSlug || error.keyValue?.schoolSlug)) {
+      throw new AppError("This school portal address is unavailable. Choose another abbreviation.", 409);
+    }
+    throw error;
   } finally {
     await session.endSession();
   }
