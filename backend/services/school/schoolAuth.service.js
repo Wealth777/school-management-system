@@ -184,7 +184,8 @@ async function loginProprietor({ email, password }, req) {
   if (
     !school ||
     school.status !== "active" ||
-    school.registrationStatus === "rejected"
+    school.registrationStatus === "rejected" ||
+    (school.registrationSource === "admin_created" && (!school.proprietorOnboarding || school.proprietorOnboarding.status !== "completed"))
   ) {
     throw new AppError("School account is unavailable", 403);
   }
