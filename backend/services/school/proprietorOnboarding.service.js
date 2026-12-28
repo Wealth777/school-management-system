@@ -238,7 +238,7 @@ function getStatus(school, includePrivateDetails = false) {
 async function adminStatus(id) {
   const school = await School.findOne(schoolQuery(id));
   if (!school) throw new AppError("School not found", 404);
-  return getStatus(school);
+  return getStatus(school, true);
 }
 
 async function regenerateInvitation(id, admin, req) {
