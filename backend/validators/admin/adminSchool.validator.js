@@ -94,6 +94,7 @@ function validateListQuery(query = {}) {
   if (query.registrationStatus && !["pending","approved","rejected"].includes(query.registrationStatus)) errors.push(issue("Invalid registrationStatus", "registrationStatus"));
   if (query.status && !["active","suspended","deactivated"].includes(query.status)) errors.push(issue("Invalid status", "status"));
   if (query.registrationSource && !["self_registration","admin_created"].includes(query.registrationSource)) errors.push(issue("Invalid registrationSource", "registrationSource"));
+  if (query.proprietorOnboardingStatus && !["not_required","pending","awaiting_verification","completed","blocked"].includes(query.proprietorOnboardingStatus)) errors.push(issue("Invalid proprietorOnboardingStatus", "proprietorOnboardingStatus"));
   if (query.category && !CATEGORIES.includes(query.category)) errors.push(issue("Invalid category", "category"));
   if (query.sortBy && !["createdAt","name","updatedAt"].includes(query.sortBy)) errors.push(issue("Invalid sortBy", "sortBy"));
   if (query.sortOrder && !["asc","desc"].includes(query.sortOrder)) errors.push(issue("sortOrder must be asc or desc", "sortOrder"));
