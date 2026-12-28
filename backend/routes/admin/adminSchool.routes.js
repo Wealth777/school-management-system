@@ -1,5 +1,7 @@
 const router = require("express").Router();
 const controller = require("../../controllers/admin/adminSchool.controller.js");
+const onboardingController = require("../../controllers/admin/proprietorOnboarding.controller.js");
+const { reasonSchema: onboardingReasonSchema } = require("../../validators/school/proprietorOnboarding.validator.js");
 const schoolLogoUpload = require("../../middleware/schoolLogoUpload.js");
 const validateRequest = require("../../middleware/validateRequest.js");
 const {
