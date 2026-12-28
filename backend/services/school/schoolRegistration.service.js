@@ -10,7 +10,7 @@ const logger = require("../../logger.js");
 const { isSupportedImage } = require("../../utils/imageSignature.js");
 const { uploadSchoolLogo } = require("../storage/cloudinary.service.js");
 const { sendVerificationCode } = require("../email/email.service.js");
-const { normalizeSchoolSlug, buildPortalUrl } = require("../../utils/schoolIdentity.js");
+const { generateSchoolIdentity } = require("../shared/schoolIdentity/schoolIdentity.service.js");
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -69,10 +69,7 @@ async function deliverVerification(proprietor, code) {
 }
 
 async function registerSchool(input, file, req) {
-  const schoolSlug = normalizeSchoolSlug(input.abbreviation);
-  if (await School.exists({ schoolSlug })) {
-    throw new AppError("This school portal address is unavailable. Choose another abbreviation.", 409);
-  }
+  const { schoolSlug, portalUrl } = await generateSchoolIdentity(input.abbreviation);
   let logo = null;
 
   if (file) {
@@ -120,6 +117,7 @@ async function registerSchool(input, file, req) {
             name: input.name,
             abbreviation: input.abbreviation,
             schoolSlug,
+            portalUrl,
             schoolType: input.schoolType,
             email: input.email,
             phoneNumber: input.phoneNumber,
@@ -228,7 +226,7 @@ async function registerSchool(input, file, req) {
       name: school.name,
       abbreviation: school.abbreviation,
       schoolSlug: school.schoolSlug,
-      portalUrl: buildPortalUrl(school.schoolSlug),
+      portalUrl,
       email: school.email || null,
       phoneNumber: school.phoneNumber,
       logoUrl: school.logoUrl || null,

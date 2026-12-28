@@ -12,7 +12,7 @@ function toSchoolSummaryDTO(school) {
     name: school.name,
     abbreviation: school.abbreviation || null,
     schoolSlug: school.schoolSlug || null,
-    portalUrl: school.schoolSlug ? buildPortalUrl(school.schoolSlug) : null,
+    portalUrl: school.portalUrl || (school.schoolSlug ? buildPortalUrl(school.schoolSlug) : null),
     schoolType: school.schoolType || null,
     proprietorId: school.proprietorId ? String(school.proprietorId) : null,
     email: school.email || null,
