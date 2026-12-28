@@ -102,6 +102,7 @@ paths:
         - { in: query, name: registrationStatus, schema: { type: string, enum: [pending, approved, rejected] } }
         - { in: query, name: status, schema: { type: string, enum: [active, suspended, deactivated] } }
         - { in: query, name: registrationSource, schema: { type: string, enum: [self_registration, admin_created] } }
+        - { in: query, name: proprietorOnboardingStatus, schema: { type: string, enum: [not_required, pending, awaiting_verification, completed, blocked] } }
         - { in: query, name: category, schema: { type: string, enum: [nursery, primary, jss, sss] } }
         - { in: query, name: country, schema: { type: string } }
         - { in: query, name: state, schema: { type: string } }
